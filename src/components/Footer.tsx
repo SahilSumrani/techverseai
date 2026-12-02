@@ -3,7 +3,7 @@ import React from 'react';
 const FooterLink: React.FC<{ href: string; children: React.ReactNode; external?: boolean }> = ({ href, children, external = false }) => (
   <a
     href={href}
-    className="relative inline-flex items-center overflow-hidden pb-[3px] text-sm font-medium leading-[1.5] tracking-[-0.006em] text-[#425761] opacity-[0.82] transition-opacity hover:opacity-100 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-[#79878f] after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100"
+    className="relative inline-flex items-center overflow-hidden pb-[3px] text-sm font-medium leading-[1.5] tracking-[-0.006em] text-white/70 transition-colors hover:text-white after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-white/70 after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100"
     {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
   >
     {children}
@@ -12,17 +12,17 @@ const FooterLink: React.FC<{ href: string; children: React.ReactNode; external?:
 
 const FooterColumn: React.FC<{ title: string; children: React.ReactNode; description?: string }> = ({ title, children, description }) => (
   <nav aria-label={title} className="min-w-0">
-    <h2 className="m-0 max-w-none text-sm font-medium leading-[1.4] tracking-[-0.006em] text-[#687981]">{title}</h2>
+    <h2 className="m-0 max-w-none text-xs font-semibold uppercase leading-[1.4] tracking-[0.12em] text-white/45">{title}</h2>
     <ul className="mt-[18px] flex list-none flex-col items-start gap-[10px] p-0">{children}</ul>
-    {description && <p className="mt-4 max-w-[220px] text-[13px] leading-[1.5] text-[#687981]">{description}</p>}
+    {description && <p className="mt-4 max-w-[220px] text-[13px] leading-[1.6] text-white/55">{description}</p>}
   </nav>
 );
 
 export const Footer: React.FC = () => (
   <>
-    <footer className="mx-2 mb-2 w-auto overflow-hidden rounded-[14px] border border-[#d6e1e6] bg-[#f1f8fb] text-[#182a32]" style={{ fontFamily: 'Matter, sans-serif' }}>
-      <div className="mx-auto max-w-[1240px] px-5 pb-[88px] pt-14 sm:px-8 lg:px-8">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 min-[821px]:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+    <footer className="mx-2 mb-2 w-auto overflow-hidden rounded-[14px] border border-white/10 bg-[#08090b] text-white" style={{ fontFamily: 'Matter, sans-serif' }}>
+      <div className="mx-auto max-w-[1440px] px-5 pb-8 pt-12 sm:px-8 sm:pt-16 lg:px-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 min-[821px]:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
           <FooterColumn title="Techverse AI">
             <li><FooterLink href="/#work">Work</FooterLink></li>
             <li><FooterLink href="/about-us">About</FooterLink></li>
@@ -71,13 +71,13 @@ export const Footer: React.FC = () => (
           </FooterColumn>
         </div>
 
-        <a href="/" aria-label="Techverse AI home" className="mt-14 block w-full" style={{ aspectRatio: '1556 / 244' }}>
+        <a href="/" aria-label="Techverse AI home" className="mt-16 block w-[calc(100%+2.5rem)] -ml-5 sm:mt-20 sm:w-[calc(100%+4rem)] sm:-ml-8 lg:w-[calc(100%+5rem)] lg:-ml-10" style={{ aspectRatio: '1556 / 244' }}>
           <svg aria-hidden="true" className="block h-full w-full overflow-visible" viewBox="0 0 1556 244" role="img" preserveAspectRatio="xMidYMid meet">
-            <text x="778" y="197" textAnchor="middle" textLength="1325" lengthAdjust="spacingAndGlyphs" fill="#0b171c" fontFamily="Matter, Arial, sans-serif" fontSize="218" fontWeight="600" letterSpacing="-10">TECHVERSE AI</text>
+            <text x="778" y="197" textAnchor="middle" textLength="1325" lengthAdjust="spacingAndGlyphs" fill="#fcfcfc" fontFamily="Matter, Arial, sans-serif" fontSize="218" fontWeight="600" letterSpacing="-10">TECHVERSE AI</text>
           </svg>
         </a>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px] leading-[1.5] tracking-[-0.006em] text-[#687981]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-[13px] leading-[1.5] tracking-[-0.006em] text-white/45">
           <span>&copy; {new Date().getFullYear()} Techverse AI</span>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
             <FooterLink href="/terms">Terms</FooterLink>

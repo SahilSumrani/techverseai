@@ -23,6 +23,27 @@ const RefundPage = lazy(() => import('./components/RefundPage').then(m => ({ def
 const AdminPage = lazy(() => import('./components/AdminPage').then(m => ({ default: m.AdminPage })));
 const EmployeePortal = lazy(() => import('./components/EmployeePortal').then(m => ({ default: m.EmployeePortal })));
 
+const HomePage: React.FC = () => (
+  <div className="relative">
+    <header id="top" className="w-full bg-cover bg-center relative" style={{ backgroundImage: "url('/common/Bg2.webp')" }}>
+      <Navbar />
+    </header>
+    <main id="main-content">
+      <div className="w-full bg-cover bg-center relative overflow-hidden" style={{ backgroundImage: "url('/common/Bg2.webp')" }}>
+        <img src="/common/Bg2.webp" alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="absolute inset-0 w-full h-full object-cover pointer-events-none -z-10" />
+        <HeroSection />
+      </div>
+      <ServicesGridSection />
+      <PortfolioSection />
+      <ProcessSection />
+      <TechStackSection />
+      <TickerBanner />
+      <FaqSection />
+    </main>
+    <Footer />
+  </div>
+);
+
 export const App: React.FC = () => {
   const [pathname, setPathname] = useState<string>(() => getAuthLandingPath(window.location.pathname, window.location.hash));
   const prerenderedPaths = new Set([
@@ -106,50 +127,11 @@ export const App: React.FC = () => {
     if (pathname === '/prebuilt') return <PrebuiltPage />;
     if (pathname === '/contact') return <ContactPage />;
     if (pathname === '/about-us') return <AboutPage />;
+    // Service landing URLs remain crawlable for search engines, but are not
+    // exposed as separate pages to visitors. Their useful content is on home.
+    if (pathname === '/services/' || pathname.match(/^\/(website-development-company-delhi|website-development-cost-delhi|mobile-app-development-company-delhi|shopify-development-company-delhi|flutter-app-development-company-india|ai-chatbot-development-company-india|saas-development-company-india|app-development-cost-india)\/?$/)) return <HomePage />;
 
-    // Homepage Render
-    return (
-      <div className="relative">
-        <header id="top" className="w-full bg-cover bg-center relative" style={{ backgroundImage: "url('/common/Bg2.webp')" }}>
-          <Navbar />
-        </header>
-
-        <main id="main-content">
-          {/* 1. Hero Section with High-Priority LCP Image */}
-          <div className="w-full bg-cover bg-center relative overflow-hidden" style={{ backgroundImage: "url('/common/Bg2.webp')" }}>
-            <img
-              src="/common/Bg2.webp"
-              alt=""
-              aria-hidden="true"
-              fetchPriority="high"
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none -z-10"
-            />
-            <HeroSection />
-          </div>
-
-          {/* 2. Services Grid */}
-          <ServicesGridSection />
-          {/* 3. Case Studies / Selected Work */}
-          <PortfolioSection />
-
-          {/* 4. Process / How We Work */}
-          <ProcessSection />
-
-          {/* 5. Tech Stack */}
-          <TechStackSection />
-
-          {/* Brand Banner */}
-          <TickerBanner />
-
-          {/* 7. FAQ */}
-          <FaqSection />
-        </main>
-
-        {/* 8. Contact & Footer */}
-        <Footer />
-      </div>
-    );
+    return <HomePage />;
   };
 
   return (

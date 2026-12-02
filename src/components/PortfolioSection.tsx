@@ -41,7 +41,7 @@ const projects: Project[] = [
 
 export const PortfolioSection: React.FC = () => {
   return (
-    <section style={{ fontFamily: 'Matter, sans-serif' }} className="py-16 sm:py-24 bg-white">
+    <section id="work" style={{ fontFamily: 'Matter, sans-serif' }} className="py-16 sm:py-24 bg-white">
       <div className="max-w-4xl mx-auto text-center px-4">
         <div className="inline-block px-4 py-1.5 bg-white shadow-2xs border border-gray-200 rounded-full text-blue-600 font-semibold text-xs uppercase tracking-wider mb-4">
           Selected Case Studies

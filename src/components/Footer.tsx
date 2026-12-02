@@ -24,23 +24,23 @@ export const Footer: React.FC = () => (
       <div className="mx-auto max-w-[1240px] px-5 pb-[88px] pt-14 sm:px-8 lg:px-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 min-[821px]:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
           <FooterColumn title="Techverse AI">
-            <li><FooterLink href="/customized">Work</FooterLink></li>
+            <li><FooterLink href="/#work">Work</FooterLink></li>
             <li><FooterLink href="/about-us">About</FooterLink></li>
-            <li><FooterLink href="/prebuilt">Prebuilt SaaS</FooterLink></li>
+            <li><FooterLink href="/#services">Services</FooterLink></li>
             <li><FooterLink href="/#faq">FAQs</FooterLink></li>
           </FooterColumn>
 
           <FooterColumn title="Product">
-            <li><FooterLink href="/services/">Development services</FooterLink></li>
-            <li><FooterLink href="/customized">Custom websites and apps</FooterLink></li>
-            <li><FooterLink href="/prebuilt">SaaS products</FooterLink></li>
+            <li><FooterLink href="/#services">Development services</FooterLink></li>
+            <li><FooterLink href="/#services">Custom websites and apps</FooterLink></li>
+            <li><FooterLink href="/#services">SaaS products</FooterLink></li>
             <li><FooterLink href="/contact">Discuss an AI project</FooterLink></li>
           </FooterColumn>
 
           <FooterColumn title="Brand and launch">
-            <li><FooterLink href="/customized">Ecommerce stores</FooterLink></li>
-            <li><FooterLink href="/customized">Brand identity</FooterLink></li>
-            <li><FooterLink href="/prebuilt">Launch-ready products</FooterLink></li>
+            <li><FooterLink href="/#services">Ecommerce stores</FooterLink></li>
+            <li><FooterLink href="/#services">Brand identity</FooterLink></li>
+            <li><FooterLink href="/#services">Launch-ready products</FooterLink></li>
             <li><FooterLink href="/contact">Project launch support</FooterLink></li>
           </FooterColumn>
 
@@ -52,7 +52,7 @@ export const Footer: React.FC = () => (
           </FooterColumn>
 
           <FooterColumn title="Tools">
-            <li><FooterLink href="/prebuilt">Prebuilt SaaS</FooterLink></li>
+            <li><FooterLink href="/#services">SaaS products</FooterLink></li>
             <li><FooterLink href="/#tech-stack">Technology stack</FooterLink></li>
             <li><FooterLink href="/#how-it-works">How it works</FooterLink></li>
             <li><FooterLink href="/contact">Get a project estimate</FooterLink></li>

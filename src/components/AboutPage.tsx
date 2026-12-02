@@ -44,19 +44,19 @@ export const AboutPage: React.FC = () => {
       </div>
 
       {/* Who We Are Section */}
-      <section className="w-full bg-white py-16 px-6 sm:px-10 lg:px-20 border-b border-gray-100" style={{ fontFamily: 'Matter, sans-serif' }}>
+      <section id="bootstrapped" className="w-full bg-white py-16 px-6 sm:px-10 lg:px-20 border-b border-gray-100" style={{ fontFamily: 'Matter, sans-serif' }}>
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-block px-5 py-2 bg-white shadow-md rounded-full text-gray-600 text-xs sm:text-sm font-medium border border-gray-100 mb-6">
-            About Techverse
+            Bootstrapped by choice
           </div>
           <h2 className="text-3xl sm:text-5xl font-medium text-gray-900 mb-6 leading-tight">
-            Who We Are
+            Building independently, with our customers
           </h2>
           <p className="text-gray-600 text-base sm:text-lg leading-relaxed font-poppins mb-6">
-            At Techverse, we are a passionate team of engineers, designers, and digital strategists committed to transforming bold ideas into high-performing digital products. From tailor-made web applications to scalable SaaS solutions, we bridge the gap between complexity and elegant execution.
+            Techverse AI is a bootstrapped digital product and development agency. We work directly with businesses to turn practical ideas into websites, apps, SaaS products and AI solutions.
           </p>
           <p className="text-gray-600 text-base sm:text-lg leading-relaxed font-poppins">
-            Our mission is simple: deliver exceptional software engineering, lightning-fast deployment, and intuitive user experiences that help startups and established brands thrive in an ever-evolving digital landscape.
+            We are building independently and grow through the work we deliver with our customers. Every engagement starts with understanding the goals, agreeing the scope and choosing a solution that fits.
           </p>
         </div>
       </section>

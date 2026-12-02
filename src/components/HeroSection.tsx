@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { BorderBeam } from 'border-beam';
 
 const VideoTile: React.FC<{ src: string }> = ({ src }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -69,12 +70,24 @@ export const HeroSection: React.FC = () => {
           <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left py-4 sm:py-6 z-10">
 
             {/* Top Pill Tag */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 shadow-xs mb-5 transition-all hover:scale-105">
-              <span className="flex h-2 w-2 rounded-full bg-blue-600 animate-ping" />
-              <span className="text-xs sm:text-sm font-medium text-gray-800 tracking-tight">
-                ⚡ Tech &amp; Creative Partner for Growth
-              </span>
-            </div>
+            <BorderBeam size="sm" colorVariant="colorful" strength={0.45} theme="light" className="mb-5 rounded-full">
+              <a
+                href="/about-us#bootstrapped"
+                className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 shadow-xs transition-colors hover:border-blue-200 hover:bg-blue-50/40"
+                aria-label="Techverse AI is bootstrapped. Read our story."
+              >
+                <span className="flex h-2 w-2 shrink-0 rounded-full bg-blue-600" aria-hidden="true" />
+                <span className="text-xs sm:text-sm font-medium text-gray-800 tracking-tight">
+                  Bootstrapped &amp; building for growth
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-blue-700">
+                  Read our story
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true" className="rotate-180">
+                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 18a30.6 30.6 0 0 1-5.817-5.49.8.8 0 0 1 0-1.02A30.6 30.6 0 0 1 15 6" />
+                  </svg>
+                </span>
+              </a>
+            </BorderBeam>
 
             {/* Headline */}
             <h1 className="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-bold text-gray-900 tracking-tight leading-[1.12] mb-5">

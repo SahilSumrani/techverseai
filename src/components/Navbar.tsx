@@ -8,8 +8,8 @@ export const Navbar: React.FC = () => {
       {/* Desktop Navigation Pill - Thicker Bar with Prominent Logo */}
       <div className="hidden md:grid grid-cols-3 items-center rounded-full px-8 py-2 border border-gray-200 min-w-[720px] max-w-[850px] xl:w-[min(82vw,1040px)] xl:max-w-[1040px] bg-white/95 backdrop-blur-md shadow-md h-20 overflow-hidden">
         <div className="flex justify-center items-center space-x-8">
-          <a className="hover:text-blue-600 font-medium text-base text-gray-800 transition-colors" href="/prebuilt">Prebuilt</a>
-          <a className="hover:text-blue-600 font-medium text-base text-gray-800 transition-colors" href="/customized">Customized</a>
+          <a className="hover:text-blue-600 font-medium text-base text-gray-800 transition-colors" href="/#services">Services</a>
+          <a className="hover:text-blue-600 font-medium text-base text-gray-800 transition-colors" href="/#work">Our work</a>
         </div>
         <div className="flex justify-center items-center">
           <a href="/" className="flex items-center justify-center transition-transform hover:scale-105">
@@ -72,8 +72,8 @@ export const Navbar: React.FC = () => {
           mobileMenuOpen ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' : 'opacity-0 -translate-y-4 scale-95 pointer-events-none'
         }`}
       >
-        <a className="hover:text-blue-600 font-medium text-base" href="/prebuilt" onClick={() => setMobileMenuOpen(false)}>Prebuilt</a>
-        <a className="hover:text-blue-600 font-medium text-base" href="/customized" onClick={() => setMobileMenuOpen(false)}>Customized</a>
+        <a className="hover:text-blue-600 font-medium text-base" href="/#services" onClick={() => setMobileMenuOpen(false)}>Services</a>
+        <a className="hover:text-blue-600 font-medium text-base" href="/#work" onClick={() => setMobileMenuOpen(false)}>Our work</a>
         <a className="hover:text-blue-600 font-medium text-base" href="/about-us" onClick={() => setMobileMenuOpen(false)}>About Us</a>
         <a className="hover:text-blue-600 font-medium text-base" href="/contact" onClick={() => setMobileMenuOpen(false)}>Contact Us</a>
       </div>

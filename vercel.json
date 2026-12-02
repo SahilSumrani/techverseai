@@ -1,5 +1,14 @@
 {
   "redirects": [
+    { "source": "/services", "destination": "/#services", "permanent": true },
+    { "source": "/website-development-company-delhi", "destination": "/#services", "permanent": true },
+    { "source": "/website-development-cost-delhi", "destination": "/#services", "permanent": true },
+    { "source": "/mobile-app-development-company-delhi", "destination": "/#services", "permanent": true },
+    { "source": "/shopify-development-company-delhi", "destination": "/#services", "permanent": true },
+    { "source": "/flutter-app-development-company-india", "destination": "/#services", "permanent": true },
+    { "source": "/ai-chatbot-development-company-india", "destination": "/#services", "permanent": true },
+    { "source": "/saas-development-company-india", "destination": "/#services", "permanent": true },
+    { "source": "/app-development-cost-india", "destination": "/#services", "permanent": true },
     {
       "source": "/",
       "has": [{ "type": "host", "value": "www.techverseai.tech" }],
@@ -69,14 +78,6 @@
     { "source": "/about-us", "destination": "/about-us/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/refund", "destination": "/refund/index.html" },
-    { "source": "/website-development-company-delhi", "destination": "/website-development-company-delhi/index.html" },
-    { "source": "/website-development-cost-delhi", "destination": "/website-development-cost-delhi/index.html" },
-    { "source": "/mobile-app-development-company-delhi", "destination": "/mobile-app-development-company-delhi/index.html" },
-    { "source": "/shopify-development-company-delhi", "destination": "/shopify-development-company-delhi/index.html" },
-    { "source": "/flutter-app-development-company-india", "destination": "/flutter-app-development-company-india/index.html" },
-    { "source": "/ai-chatbot-development-company-india", "destination": "/ai-chatbot-development-company-india/index.html" },
-    { "source": "/saas-development-company-india", "destination": "/saas-development-company-india/index.html" },
-    { "source": "/app-development-cost-india", "destination": "/app-development-cost-india/index.html" },
     {
       "source": "/((?!assets/|common/|customized/|home/|placeholders/|thumbnails/|.*\\..*).*)",
       "destination": "/index.html"

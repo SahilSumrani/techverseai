@@ -91,7 +91,8 @@ export const HeroSection: React.FC = () => {
 
             {/* Headline */}
             <h1 className="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-bold text-gray-900 tracking-tight leading-[1.12] mb-5">
-              <span className="block">Build your startup with TechverseAI</span>
+              <span className="block">Build your startup</span>
+              <span className="block">with TechverseAI</span>
             </h1>
 
             {/* Supporting Subtitle */}

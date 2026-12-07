@@ -18,7 +18,3 @@
 }
 
 .footer-wordmark { line-height: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-gradient { transform: none !important; }
-}

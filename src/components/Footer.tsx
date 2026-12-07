@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import './Footer.css';
 
 const FooterLink: React.FC<{ href: string; children: React.ReactNode; external?: boolean }> = ({ href, children, external = false }) => (
   <a
@@ -18,10 +22,39 @@ const FooterColumn: React.FC<{ title: string; children: React.ReactNode; descrip
   </nav>
 );
 
-export const Footer: React.FC = () => (
+export const Footer: React.FC = () => {
+  const footerRef = useRef<HTMLElement>(null);
+  const brandRef = useRef<SVGTextElement>(null);
+
+  useGSAP(() => {
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const footer = footerRef.current;
+    const brand = brandRef.current;
+    if (!footer) return;
+
+    gsap.fromTo(footer, { autoAlpha: 0, y: 28 }, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.8,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: footer, start: 'top 92%', once: true },
+    });
+    if (brand) {
+      gsap.fromTo(brand, { scale: 0.94, transformOrigin: '50% 100%' }, {
+        scale: 1,
+        duration: 1.1,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: footer, start: 'top 80%', once: true },
+      });
+    }
+  }, { scope: footerRef });
+
+  return (
   <>
-    <footer className="mx-2 mb-2 w-auto overflow-hidden rounded-[14px] border border-white/10 bg-[#08090b] text-white" style={{ fontFamily: 'Matter, sans-serif' }}>
-      <div className="mx-auto max-w-[1440px] px-5 pb-8 pt-12 sm:px-8 sm:pt-16 lg:px-10">
+    <footer ref={footerRef} className="footer-gradient mx-2 mb-2 w-auto overflow-hidden rounded-[14px] border border-white/10 bg-[#08090b] text-white" style={{ fontFamily: 'Matter, sans-serif' }}>
+      <div aria-hidden="true" className="footer-gradient-glow" />
+      <div className="relative z-[1] mx-auto max-w-[1440px] px-5 pb-8 pt-12 sm:px-8 sm:pt-16 lg:px-10">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 min-[821px]:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
           <FooterColumn title="Techverse AI">
             <li><FooterLink href="/#work">Work</FooterLink></li>
@@ -73,7 +106,7 @@ export const Footer: React.FC = () => (
 
         <a href="/" aria-label="Techverse AI home" className="mt-16 block w-[calc(100%+2.5rem)] -ml-5 sm:mt-20 sm:w-[calc(100%+4rem)] sm:-ml-8 lg:w-[calc(100%+5rem)] lg:-ml-10" style={{ aspectRatio: '1556 / 244' }}>
           <svg aria-hidden="true" className="block h-full w-full overflow-visible" viewBox="0 0 1556 244" role="img" preserveAspectRatio="xMidYMid meet">
-            <text x="778" y="197" textAnchor="middle" textLength="1325" lengthAdjust="spacingAndGlyphs" fill="#fcfcfc" fontFamily="Matter, Arial, sans-serif" fontSize="218" fontWeight="600" letterSpacing="-10">TECHVERSE AI</text>
+            <text ref={brandRef} x="778" y="197" textAnchor="middle" textLength="1325" lengthAdjust="spacingAndGlyphs" fill="#fcfcfc" fontFamily="Matter, Arial, sans-serif" fontSize="218" fontWeight="800" letterSpacing="-10">TECHVERSE</text>
           </svg>
         </a>
 
@@ -94,4 +127,5 @@ export const Footer: React.FC = () => (
       <span className="max-w-[40%] text-right">Delhi NCR, working across India</span>
     </div>
   </>
-);
+  );
+};

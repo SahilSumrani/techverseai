@@ -7,8 +7,17 @@ import './BookACallPage.css';
 import { FloatingActions } from './FloatingActions';
 
 const CALENDLY_URL = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_CALENDLY_URL)?.trim()
-  || 'https://calendly.com/officialsahilarora05/30min';
+  || 'https://calendly.com/techverseai';
 const CALENDLY_ORIGIN = 'https://calendly.com';
+const CALENDLY_WIDGET_SCRIPT = 'https://assets.calendly.com/assets/external/widget.js';
+
+declare global {
+  interface Window {
+    Calendly?: {
+      initInlineWidget: (options: { url: string; parentElement: HTMLElement }) => void;
+    };
+  }
+}
 
 const getCalendlyUrl = (value: string): string | null => {
   try {
@@ -64,13 +73,16 @@ const CalendlyPanel: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) 
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const readyRef = useRef(false);
+  const widgetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!bookingUrl) return;
+    if (!bookingUrl || !widgetRef.current) return;
+    const widget = widgetRef.current;
+    widget.replaceChildren();
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== CALENDLY_ORIGIN || !event.data || typeof event.data !== 'object') return;
       const { event: calendlyEvent } = event.data as { event?: unknown };
-      if (calendlyEvent === 'calendly.event_type_viewed') {
+      if (calendlyEvent === 'calendly.event_type_viewed' || calendlyEvent === 'calendly.profile_page_viewed') {
         readyRef.current = true;
         setReady(true);
         setFailed(false);
@@ -79,13 +91,47 @@ const CalendlyPanel: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) 
         (window as Window & { dataLayer?: Array<Record<string, string>> }).dataLayer?.push({ event: 'discovery_call_booked', page_location: window.location.pathname });
       }
     };
+    const revealWidget = () => {
+      readyRef.current = true;
+      setReady(true);
+      setFailed(false);
+    };
     window.addEventListener('message', onMessage);
     const timeout = window.setTimeout(() => {
       if (!readyRef.current) setFailed(true);
     }, 35000);
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${CALENDLY_WIDGET_SCRIPT}"]`);
+    const initialize = () => {
+      if (!window.Calendly || !widget.isConnected) return;
+      window.Calendly.initInlineWidget({ url: bookingUrl, parentElement: widget });
+      const observer = new MutationObserver(() => {
+        const iframe = widget.querySelector('iframe');
+        if (iframe) {
+          observer.disconnect();
+          iframe.addEventListener('load', revealWidget, { once: true });
+        }
+      });
+      observer.observe(widget, { childList: true, subtree: true });
+      const iframe = widget.querySelector('iframe');
+      if (iframe) {
+        observer.disconnect();
+        iframe.addEventListener('load', revealWidget, { once: true });
+      }
+    };
+    if (window.Calendly) initialize();
+    else {
+      if (!script) {
+        script = document.createElement('script');
+        script.src = CALENDLY_WIDGET_SCRIPT;
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', initialize);
+    }
     return () => {
       window.removeEventListener('message', onMessage);
       window.clearTimeout(timeout);
+      script?.removeEventListener('load', initialize);
     };
   }, [attempt, bookingUrl]);
 
@@ -121,15 +167,12 @@ const CalendlyPanel: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) 
           </div>
         </div>
       )}
-      <iframe
+      <div
         key={attempt}
-        title="Schedule a free 30-minute discovery call with Techverse AI"
-        src={bookingUrl}
-        className={`booking-calendly-iframe${ready && !failed ? ' is-ready' : ''}`}
-        loading="eager"
-        onLoad={() => { /* Calendly's event_type_viewed postMessage confirms actual readiness. */ }}
-        aria-hidden={!ready || failed}
-        tabIndex={ready && !failed ? 0 : -1}
+        ref={widgetRef}
+        className={`calendly-inline-widget booking-calendly-widget${ready && !failed ? ' is-ready' : ''}`}
+        data-url={bookingUrl}
+        aria-label="Schedule a free 30-minute discovery call with Techverse AI"
       />
     </div>
   );

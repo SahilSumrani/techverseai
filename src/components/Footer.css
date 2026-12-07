@@ -1,20 +1,23 @@
 .footer-gradient {
   position: relative;
   isolation: isolate;
+  background: linear-gradient(180deg, #111312 0%, #090a09 62%, #070907 100%);
 }
 
 .footer-gradient-glow {
   position: absolute;
   z-index: 0;
   right: -12%;
-  bottom: -36%;
+  bottom: -42%;
   left: -12%;
-  height: 76%;
+  height: 86%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 100%, rgb(39 92 224 / 25%) 0%, rgb(94 44 191 / 16%) 34%, rgb(16 130 156 / 10%) 54%, transparent 74%);
-  filter: blur(36px);
+  background: radial-gradient(ellipse at 50% 100%, rgb(34 117 63 / 26%) 0%, rgb(25 83 51 / 17%) 38%, rgb(16 56 37 / 10%) 58%, transparent 76%);
+  filter: blur(42px);
   pointer-events: none;
 }
+
+.footer-wordmark { line-height: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .footer-gradient { transform: none !important; }

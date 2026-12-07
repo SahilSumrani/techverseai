@@ -55,34 +55,36 @@ export const Footer: React.FC = () => {
     <footer ref={footerRef} className="footer-gradient mx-2 mb-2 w-auto overflow-hidden rounded-[14px] border border-white/10 bg-[#08090b] text-white" style={{ fontFamily: 'Matter, sans-serif' }}>
       <div aria-hidden="true" className="footer-gradient-glow" />
       <div className="relative z-[1] mx-auto max-w-[1440px] px-5 pb-8 pt-12 sm:px-8 sm:pt-16 lg:px-10">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 min-[821px]:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-          <FooterColumn title="Techverse AI">
-            <li><FooterLink href="/#work">Work</FooterLink></li>
-            <li><FooterLink href="/about-us">About</FooterLink></li>
-            <li><FooterLink href="/#services">Services</FooterLink></li>
-            <li><FooterLink href="/#faq">FAQs</FooterLink></li>
-          </FooterColumn>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 min-[821px]:grid-cols-4 min-[821px]:gap-x-10">
+          <div className="space-y-8">
+            <FooterColumn title="Techverse AI">
+              <li><FooterLink href="/#work">Work</FooterLink></li>
+              <li><FooterLink href="/about-us">About</FooterLink></li>
+              <li><FooterLink href="/#services">Services</FooterLink></li>
+              <li><FooterLink href="/#faq">FAQs</FooterLink></li>
+            </FooterColumn>
+            <FooterColumn title="Product">
+              <li><FooterLink href="/#services">Development services</FooterLink></li>
+              <li><FooterLink href="/#services">Custom websites and apps</FooterLink></li>
+              <li><FooterLink href="/#services">SaaS products</FooterLink></li>
+              <li><FooterLink href="/contact">Discuss an AI project</FooterLink></li>
+            </FooterColumn>
+          </div>
 
-          <FooterColumn title="Product">
-            <li><FooterLink href="/#services">Development services</FooterLink></li>
-            <li><FooterLink href="/#services">Custom websites and apps</FooterLink></li>
-            <li><FooterLink href="/#services">SaaS products</FooterLink></li>
-            <li><FooterLink href="/contact">Discuss an AI project</FooterLink></li>
-          </FooterColumn>
-
-          <FooterColumn title="Brand and launch">
-            <li><FooterLink href="/#services">Ecommerce stores</FooterLink></li>
-            <li><FooterLink href="/#services">Brand identity</FooterLink></li>
-            <li><FooterLink href="/#services">Launch-ready products</FooterLink></li>
-            <li><FooterLink href="/contact">Project launch support</FooterLink></li>
-          </FooterColumn>
-
-          <FooterColumn title="Industries">
-            <li><FooterLink href="/customized">Startups</FooterLink></li>
-            <li><FooterLink href="/about-us">Growing businesses</FooterLink></li>
-            <li><FooterLink external href="https://universityupdates.co.in/">Education</FooterLink></li>
-            <li><FooterLink external href="https://dyusolar.com/">Clean energy</FooterLink></li>
-          </FooterColumn>
+          <div className="space-y-8">
+            <FooterColumn title="Brand and launch">
+              <li><FooterLink href="/#services">Ecommerce stores</FooterLink></li>
+              <li><FooterLink href="/#services">Brand identity</FooterLink></li>
+              <li><FooterLink href="/#services">Launch-ready products</FooterLink></li>
+              <li><FooterLink href="/contact">Project launch support</FooterLink></li>
+            </FooterColumn>
+            <FooterColumn title="Industries">
+              <li><FooterLink href="/customized">Startups</FooterLink></li>
+              <li><FooterLink href="/about-us">Growing businesses</FooterLink></li>
+              <li><FooterLink external href="https://universityupdates.co.in/">Education</FooterLink></li>
+              <li><FooterLink external href="https://dyusolar.com/">Clean energy</FooterLink></li>
+            </FooterColumn>
+          </div>
 
           <FooterColumn title="Tools">
             <li><FooterLink href="/#services">SaaS products</FooterLink></li>
@@ -91,41 +93,37 @@ export const Footer: React.FC = () => {
             <li><FooterLink href="/contact">Get a project estimate</FooterLink></li>
           </FooterColumn>
 
-          <FooterColumn title="Contact" description="Web, mobile and AI products for businesses in Delhi NCR and across India.">
-            <li><FooterLink href="/book-a-call">Book a call</FooterLink></li>
-            <li><FooterLink href="mailto:contact@techverseai.tech">Send a message</FooterLink></li>
-            <li><FooterLink href="mailto:contact@techverseai.tech">contact@techverseai.tech</FooterLink></li>
-          </FooterColumn>
-
-          <FooterColumn title="Elsewhere">
-            <li><FooterLink external href="https://www.instagram.com/techverseai00/">Instagram</FooterLink></li>
-            <li><FooterLink external href="https://x.com/TechVerseAII">X</FooterLink></li>
-            <li><FooterLink external href="https://www.linkedin.com/in/techverse-ai-digital-solution-37b998426/">LinkedIn</FooterLink></li>
-          </FooterColumn>
+          <div className="space-y-8">
+            <FooterColumn title="Contact" description="Web, mobile and AI products for businesses in Delhi NCR and across India.">
+              <li><FooterLink href="/book-a-call">Book a call</FooterLink></li>
+              <li><FooterLink href="mailto:contact@techverseai.tech">Send a message</FooterLink></li>
+              <li><FooterLink href="mailto:contact@techverseai.tech">contact@techverseai.tech</FooterLink></li>
+            </FooterColumn>
+            <FooterColumn title="Elsewhere">
+              <li><FooterLink external href="https://www.instagram.com/techverseai00/">Instagram</FooterLink></li>
+              <li><FooterLink external href="https://x.com/TechVerseAII">X</FooterLink></li>
+              <li><FooterLink external href="https://www.linkedin.com/in/techverse-ai-digital-solution-37b998426/">LinkedIn</FooterLink></li>
+            </FooterColumn>
+          </div>
         </div>
 
-        <a href="/" aria-label="Techverse AI home" className="mt-16 block w-[calc(100%+2.5rem)] -ml-5 sm:mt-20 sm:w-[calc(100%+4rem)] sm:-ml-8 lg:w-[calc(100%+5rem)] lg:-ml-10" style={{ aspectRatio: '1556 / 244' }}>
-          <svg aria-hidden="true" className="block h-full w-full overflow-visible" viewBox="0 0 1556 244" role="img" preserveAspectRatio="xMidYMid meet">
-            <text ref={brandRef} x="778" y="197" textAnchor="middle" textLength="1325" lengthAdjust="spacingAndGlyphs" fill="#fcfcfc" fontFamily="Matter, Arial, sans-serif" fontSize="218" fontWeight="800" letterSpacing="-10">TECHVERSE</text>
-          </svg>
-        </a>
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-[13px] leading-[1.5] tracking-[-0.006em] text-white/45">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-[13px] leading-[1.5] tracking-[-0.006em] text-white/45">
           <span>&copy; {new Date().getFullYear()} Techverse AI</span>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
             <FooterLink href="/terms">Terms</FooterLink>
             <FooterLink href="/privacy">Privacy</FooterLink>
             <FooterLink href="/refund">Refunds</FooterLink>
           </nav>
+          <a href="#top" className="text-white/60 transition-colors hover:text-white">Back to top ↑</a>
         </div>
+
+        <a href="/" aria-label="Techverse AI home" className="footer-wordmark mt-12 block w-[calc(100%+2.5rem)] -ml-5 sm:mt-14 sm:w-[calc(100%+4rem)] sm:-ml-8 lg:w-[calc(100%+5rem)] lg:-ml-10" style={{ aspectRatio: '1556 / 244' }}>
+          <svg aria-hidden="true" className="block h-full w-full overflow-visible" viewBox="0 0 1556 244" role="img" preserveAspectRatio="xMidYMid meet">
+            <text ref={brandRef} x="778" y="197" textAnchor="middle" textLength="1325" lengthAdjust="spacingAndGlyphs" fill="#fcfcfc" fillOpacity="0.22" fontFamily="Matter, Arial, sans-serif" fontSize="218" fontWeight="800" letterSpacing="-10">TECHVERSE</text>
+          </svg>
+        </a>
       </div>
     </footer>
-
-    <div className="fixed inset-x-2 bottom-2 z-40 hidden min-h-10 lg:flex items-center justify-between gap-4 rounded-[14px] border border-[#e3edf1] bg-[#f1f8fb]/95 px-5 py-2 text-[12px] leading-4 text-[#687981] backdrop-blur lg:pl-20 lg:pr-20" style={{ fontFamily: 'Matter, sans-serif' }}>
-      <span className="max-w-[40%]">Web, app &amp; AI development partner</span>
-      <a href="mailto:contact@techverseai.tech" className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-[#425761] transition-colors hover:bg-white">contact@techverseai.tech</a>
-      <span className="max-w-[40%] text-right">Delhi NCR, working across India</span>
-    </div>
   </>
   );
 };

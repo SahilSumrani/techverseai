@@ -111,7 +111,7 @@ export const HeroSection: React.FC = () => {
                 </svg>
               </a>
               <a
-                href="/contact"
+                href="/book-a-call"
                 className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-white hover:bg-gray-50 text-gray-900 font-medium text-sm sm:text-base rounded-full border border-gray-300 shadow-xs transition-all hover:border-gray-400 inline-flex items-center justify-center min-h-[48px]"
               >
                 Book a Demo

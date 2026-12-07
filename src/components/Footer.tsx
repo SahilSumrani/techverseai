@@ -59,7 +59,7 @@ export const Footer: React.FC = () => (
           </FooterColumn>
 
           <FooterColumn title="Contact" description="Web, mobile and AI products for businesses in Delhi NCR and across India.">
-            <li><FooterLink href="/contact">Book a call</FooterLink></li>
+            <li><FooterLink href="/book-a-call">Book a call</FooterLink></li>
             <li><FooterLink href="mailto:contact@techverseai.tech">Send a message</FooterLink></li>
             <li><FooterLink href="mailto:contact@techverseai.tech">contact@techverseai.tech</FooterLink></li>
           </FooterColumn>

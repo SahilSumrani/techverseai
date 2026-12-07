@@ -48,6 +48,18 @@
   ],
   "headers": [
     {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0, must-revalidate" }
+      ]
+    },
+    {
       "source": "/admin",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
@@ -74,6 +86,7 @@
     { "source": "/prebuilt", "destination": "/prebuilt/index.html" },
     { "source": "/customized", "destination": "/customized/index.html" },
     { "source": "/contact", "destination": "/contact/index.html" },
+    { "source": "/book-a-call", "destination": "/book-a-call/index.html" },
     { "source": "/terms", "destination": "/terms/index.html" },
     { "source": "/about-us", "destination": "/about-us/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },

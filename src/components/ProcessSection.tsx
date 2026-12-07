@@ -122,7 +122,7 @@ export const ProcessSection: React.FC = () => {
                 Have a Project?
               </p>
               <a
-                href="/contact"
+                href="/book-a-call"
                 className="inline-flex items-center gap-2.5 text-white text-[24px] sm:text-[28px] font-medium hover:text-gray-200 transition-colors"
               >
                 <span>Book a Call</span>

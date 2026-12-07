@@ -16,6 +16,7 @@ import { getAuthLandingPath } from './services/authCallback';
 const CustomizedPage = lazy(() => import('./components/CustomizedPage').then(m => ({ default: m.CustomizedPage })));
 const PrebuiltPage = lazy(() => import('./components/PrebuiltPage').then(m => ({ default: m.PrebuiltPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
+const BookACallPage = lazy(() => import('./components/BookACallPage').then(m => ({ default: m.BookACallPage })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
 const TermsPage = lazy(() => import('./components/TermsPage').then(m => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./components/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
@@ -55,7 +56,8 @@ export const App: React.FC = () => {
     '/flutter-app-development-company-india/',
     '/ai-chatbot-development-company-india/',
     '/saas-development-company-india/',
-    '/app-development-cost-india/'
+    '/app-development-cost-india/',
+    '/book-a-call'
   ]);
 
   useEffect(() => {
@@ -68,6 +70,8 @@ export const App: React.FC = () => {
         document.title = 'About Techverse AI | Delhi Development Agency';
       } else if (path === '/contact') {
         document.title = 'Contact Techverse AI | Project Enquiries';
+      } else if (path === '/book-a-call') {
+        document.title = 'Book a Free Discovery Call | Techverse AI';
       } else if (path === '/privacy') {
         document.title = 'Privacy Policy | Techverse AI';
       } else if (path === '/terms') {
@@ -126,6 +130,7 @@ export const App: React.FC = () => {
     if (pathname === '/customized') return <CustomizedPage />;
     if (pathname === '/prebuilt') return <PrebuiltPage />;
     if (pathname === '/contact') return <ContactPage />;
+    if (pathname === '/book-a-call') return <BookACallPage />;
     if (pathname === '/about-us') return <AboutPage />;
     // Service landing URLs remain crawlable for search engines, but are not
     // exposed as separate pages to visitors. Their useful content is on home.

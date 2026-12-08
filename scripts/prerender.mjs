@@ -142,7 +142,7 @@ const shell = ({path,title,description,h1,body,schema,nav=true,hydrate=false,raw
   const headStyle = hydrate ? (!rawDocument && `<style>${fallbackCss}</style>`) : `<style>${css}</style>`;
   const appStyleLink = hydrate && appStyles ? `<link rel="stylesheet" href="/assets/${appStyles}">` : '';
   const bootGuard = hydrate && !rawDocument ? '<style>html.js-starting #root>.seo-fallback{visibility:hidden}</style><script>document.documentElement.classList.add("js-starting")</script>' : '';
-  const businessProfileVerification = path === '/' ? '<meta name="business-profile-verification" content="y8P9uYX7EH-TPQZOLYWN-k5ImL7DNyEPSeGHKnmX5Rc">' : '';
+  const businessProfileVerification = path === '/' ? '<meta name="business-profile-verification" content="Gubc6m-0xJp6Kelpon7HfGU88dLbxk_jWkjx57Hny9E">' : '';
   const fallback = rawDocument
     ? body
     : `${hydrate ? '<div class="seo-fallback">' : ''}${nav ? `<header><a href="/" aria-label="Techverse AI home"><strong>Techverse AI</strong></a><nav><a href="${serviceIndex}">Services</a><a href="/about-us">About</a><a href="/contact">Contact</a></nav></header>` : ''}<main>${body}</main><footer><p>Techverse AI � Delhi NCR and India</p><div class="links"><a href="${serviceIndex}">All development services</a><a href="/about-us">About Techverse AI</a><a href="/contact">Enquire about a project</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a></div><p><a href="mailto:contact@techverseai.tech">contact@techverseai.tech</a></p></footer>${hydrate ? '</div>' : ''}`;

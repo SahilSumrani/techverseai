@@ -40,7 +40,7 @@
       "statusCode": 301
     },
     {
-      "source": "/:path*",
+      "source": "/:path((?!openai-business-profile-99077f9337f8dc76279ac16006ee79d0ae22b21260841083d38a17b4cece80b0\\.html$).*)",
       "has": [{ "type": "host", "value": "techverseai\\.in" }],
       "destination": "https://www.techverseai.in/:path*",
       "statusCode": 301

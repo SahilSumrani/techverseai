@@ -21,14 +21,17 @@ Deno.serve(async (request: Request) => {
   const authorization = request.headers.get('Authorization');
   if (!authorization?.startsWith('Bearer ')) return json({ error: 'Sign in required.' }, 401);
   const userClient = createClient(url, publishable, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false } });
-  const { data: userData, error: userError } = await userClient.auth.getUser();
-  if (userError || !userData.user) return json({ error: 'Your session is invalid. Please sign in again.' }, 401);
+  const [{ data: isManager, error: roleError }, { data: verifiedEmail, error: emailError }, { data: callerRole, error: callerRoleError }] = await Promise.all([
+    userClient.rpc('is_techverse_manager'),
+    userClient.rpc('techverse_current_email'),
+    userClient.rpc('techverse_current_role'),
+  ]);
+  if (roleError || emailError || callerRoleError || !verifiedEmail) return json({ error: 'Your session is invalid. Please sign in again.' }, 401);
+  if (!isManager) return json({ error: 'Administrator access required.' }, 403);
 
   const adminClient = createClient(url, secret, { auth: { persistSession: false } });
-  const { data: isManager, error: roleError } = await userClient.rpc('is_techverse_manager');
-  if (roleError || !isManager) return json({ error: 'Administrator access required.' }, 403);
 
-  let input: { action?: string; email?: string; full_name?: string; title?: string; department?: string; recipient_id?: string; subject?: string; message?: string };
+  let input: { action?: string; email?: string; username?: string; full_name?: string; title?: string; department?: string; recipient_id?: string; subject?: string; message?: string };
   try { input = await request.json(); } catch { return json({ error: 'Invalid request data.' }, 400); }
   if (input.action === 'email') {
     const recipientId = input.recipient_id?.trim() ?? '';
@@ -62,23 +65,81 @@ Deno.serve(async (request: Request) => {
   }
   if (input.action !== 'invite') return json({ error: 'Unsupported action.' }, 400);
   const email = input.email?.trim().toLowerCase() ?? '';
+  const requestedUsername = input.username?.trim().toLowerCase() ?? '';
   const fullName = input.full_name?.trim() ?? '';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || fullName.length < 1 || fullName.length > 120) {
-    return json({ error: 'Enter a valid email address and name.' }, 400);
+  const usernameFrom = (value: string) => {
+    let base = value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 23);
+    if (base.length < 2) base = `employee_${base || 'team'}`;
+    return base;
+  };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || fullName.length < 1 || fullName.length > 120 || (requestedUsername && !/^[a-z0-9][a-z0-9_-]{1,29}$/.test(requestedUsername))) {
+    return json({ error: 'Enter a valid work email and full name. Check the workspace username format.' }, 400);
   }
 
-  const redirectTo = `${Deno.env.get('APP_ORIGIN') ?? 'https://www.techverseai.in'}/employee?setup=1`;
-  const { data, error } = await adminClient.auth.admin.inviteUserByEmail(email, {
-    data: { full_name: fullName, title: input.title?.trim() ?? '', department: input.department?.trim() ?? '' },
-    redirectTo,
-  });
-  if (error) return json({ error: error.message }, 400);
+  const clerkSecret = Deno.env.get('CLERK_SECRET_KEY');
+  if (!clerkSecret) return json({ error: 'Clerk invitations are not configured on the server.' }, 500);
+  const { data: existing, error: emailMatchError } = await adminClient.from('company_members')
+    .select('user_id, email, username, full_name, title, department, role, active, invitation_status, clerk_user_id, clerk_invitation_id')
+    .ilike('email', email).limit(1).maybeSingle();
+  if (emailMatchError) return json({ error: 'Could not check for an existing team invitation.' }, 500);
+  if (existing && requestedUsername && existing.username.toLowerCase() !== requestedUsername) {
+    return json({ error: `This teammate already has the workspace link /${existing.role === 'employee' ? 'employee' : 'admindashboard'}/${existing.username}. Keep that username to preserve their account and data.` }, 409);
+  }
+  if (existing?.clerk_user_id) return json({ error: 'That profile is already linked to a Clerk account.' }, 409);
+  if (existing && existing.role !== 'employee' && callerRole !== 'owner') {
+    return json({ error: 'Only the owner can invite an existing owner or admin profile.' }, 403);
+  }
 
-  // Ensure the invited account is explicitly an employee; no privileged role comes from client metadata.
-  const { error: memberError } = await adminClient.from('company_members').upsert({
-    user_id: data.user.id, email, full_name: fullName,
-    title: input.title?.trim() ?? '', department: input.department?.trim() ?? '', role: 'employee', active: true,
-  }, { onConflict: 'user_id' });
-  if (memberError) return json({ error: 'Invite created, but the team profile could not be saved. Contact support.' }, 500);
-  return json({ ok: true });
+  let memberId: string;
+  let insertedNewProfile = false;
+  let username = existing?.username ?? usernameFrom(requestedUsername || fullName);
+  const priorProfile = existing ? { active: existing.active, invitation_status: existing.invitation_status, clerk_invitation_id: existing.clerk_invitation_id } : null;
+  if (existing) {
+    if (existing.invitation_status === 'pending' && existing.clerk_invitation_id) return json({ error: 'A Clerk invitation is already pending for this profile.' }, 409);
+    const { data: updated, error: updateError } = await adminClient.from('company_members').update({
+      active: false, invitation_status: 'pending', clerk_invitation_id: null, updated_at: new Date().toISOString(),
+    }).eq('user_id', existing.user_id).select('user_id').single();
+    if (updateError || !updated) return json({ error: 'Could not prepare the existing team profile for its Clerk invitation.' }, 500);
+    memberId = updated.user_id;
+  } else {
+    let available = false;
+    const base = username;
+    for (let suffix = 1; suffix <= 1000; suffix += 1) {
+      const candidate = suffix === 1 ? base : `${base.slice(0, 30 - String(suffix).length - 1)}_${suffix}`;
+      const { data: collision, error: collisionError } = await adminClient.from('company_members')
+        .select('user_id').eq('username', candidate).limit(1).maybeSingle();
+      if (collisionError) return json({ error: 'Could not prepare a unique workspace link. Please try again.' }, 500);
+      if (!collision) { username = candidate; available = true; break; }
+    }
+    if (!available) return json({ error: 'Could not create a unique workspace link. Contact the workspace owner.' }, 409);
+    const { data: member, error: memberError } = await adminClient.from('company_members').insert({
+      email, username, full_name: fullName,
+      title: input.title?.trim() ?? '', department: input.department?.trim() ?? '',
+      role: 'employee', active: false, invitation_status: 'pending',
+    }).select('user_id').single();
+    if (memberError || !member) return json({ error: 'Could not create the pending team profile. Check the migration and username.' }, 500);
+    memberId = member.user_id;
+    insertedNewProfile = true;
+  }
+
+  const portal = existing && (existing.role === 'owner' || existing.role === 'admin') ? 'admindashboard' : 'employee';
+  const redirectTo = `${Deno.env.get('APP_ORIGIN') ?? 'https://www.techverseai.in'}/${portal}/${encodeURIComponent(username)}`;
+  const clerkResponse = await fetch('https://api.clerk.com/v1/invitations', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${clerkSecret}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email_address: email, redirect_url: redirectTo, notify: true,
+      public_metadata: { techverse_username: username, techverse_role: portal === 'employee' ? 'employee' : existing?.role } }),
+  });
+  if (!clerkResponse.ok) {
+    if (insertedNewProfile) await adminClient.from('company_members').delete().eq('user_id', memberId);
+    else if (priorProfile) await adminClient.from('company_members').update({ ...priorProfile, updated_at: new Date().toISOString() }).eq('user_id', memberId);
+    const detail = await clerkResponse.text();
+    console.error('Clerk invitation rejected:', clerkResponse.status, detail.slice(0, 500));
+    return json({ error: clerkResponse.status === 409 ? 'A Clerk account or invitation already exists for this email.' : 'Clerk could not send the invitation. Check invitation and redirect URL settings.' }, 502);
+  }
+  const invitation = await clerkResponse.json();
+  const { error: saveInvitationError } = await adminClient.from('company_members')
+    .update({ clerk_invitation_id: invitation.id, updated_at: new Date().toISOString() }).eq('user_id', memberId);
+  if (saveInvitationError) console.error('Could not save Clerk invitation ID for profile:', memberId, saveInvitationError.message);
+  return json({ ok: true, username, route: `/${portal}/${username}` });
 });

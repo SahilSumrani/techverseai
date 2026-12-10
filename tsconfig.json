@@ -21,5 +21,6 @@
     "jsx": "react-jsx"
   },
   "include": ["src"],
+  "exclude": ["src/components/boardui/**"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

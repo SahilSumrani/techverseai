@@ -10,7 +10,6 @@ import { AboutSection } from './components/AboutSection';
 import { TickerBanner } from './components/TickerBanner';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
-import { getAuthLandingPath } from './services/authCallback';
 
 // Dynamic Page imports for Code Splitting (Reduces Unused JS by ~45%)
 const CustomizedPage = lazy(() => import('./components/CustomizedPage').then(m => ({ default: m.CustomizedPage })));
@@ -47,7 +46,7 @@ const HomePage: React.FC = () => (
 );
 
 export const App: React.FC = () => {
-  const [pathname, setPathname] = useState<string>(() => getAuthLandingPath(window.location.pathname, window.location.hash));
+  const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const prerenderedPaths = new Set([
     '/services/',
     '/website-development-company-delhi/',
@@ -79,9 +78,9 @@ export const App: React.FC = () => {
         document.title = 'Terms & Conditions | Techverse AI';
       } else if (path === '/refund') {
         document.title = 'Refund and Cancellation Policy | Techverse AI';
-      } else if (path === '/admin') {
+      } else if (/^\/admin(?:\/[^/]+)?\/?$/.test(path) || path === '/admindashboard') {
         document.title = 'Admin Portal | Techverse AI';
-      } else if (path === '/employee') {
+      } else if (/^\/employee(?:\/[^/]+)?\/?$/.test(path)) {
         document.title = 'Team Workspace | TechVerse AI';
       } else if (path === '/') {
         document.title = 'Web & App Development Agency in Delhi | Techverse AI';
@@ -123,8 +122,10 @@ export const App: React.FC = () => {
   }, [pathname]);
 
   const renderContent = () => {
-    if (pathname === '/admin') return <AdminClerkGate><AdminPage /></AdminClerkGate>;
-    if (pathname === '/employee') return <EmployeePortal />;
+    const adminMatch = pathname.match(/^\/(?:admin|admindashboard)(?:\/([^/]+))?\/?$/);
+    if (adminMatch) return <AdminClerkGate portal="admin" username={adminMatch[1] ? decodeURIComponent(adminMatch[1]) : undefined}><AdminPage /></AdminClerkGate>;
+    const employeeMatch = pathname.match(/^\/employee(?:\/([^/]+))?\/?$/);
+    if (employeeMatch) return <AdminClerkGate portal="employee" username={employeeMatch[1] ? decodeURIComponent(employeeMatch[1]) : undefined}><EmployeePortal /></AdminClerkGate>;
     if (pathname === '/terms') return <TermsPage />;
     if (pathname === '/privacy') return <PrivacyPage />;
     if (pathname === '/refund') return <RefundPage />;
@@ -142,7 +143,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden selection:bg-black selection:text-white">
-      {pathname !== '/admin' && pathname !== '/employee' && <FloatingActions hasBottomDock={pathname === '/'} />}
+      {!/^\/(?:admin|admindashboard|employee)(?:\/[^/]+)?\/?$/.test(pathname) && <FloatingActions hasBottomDock={pathname === '/'} />}
       <Suspense fallback={<div className="min-h-screen bg-white" />}>
         {renderContent()}
       </Suspense>

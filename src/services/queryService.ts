@@ -18,24 +18,33 @@ const env = (import.meta as ImportMeta & { env: Record<string, string | undefine
 const SUPABASE_URL = env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+let clerkToken: (() => Promise<string | null>) | null = null;
 export const supabaseClient: SupabaseClient | null = SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
   ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: typeof window === 'undefined'
-        ? { persistSession: false }
-        : {
-            storage: window.sessionStorage,
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
-          }
+      accessToken: async () => clerkToken?.() ?? null,
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     })
   : null;
+export const clerkSupabaseClient = supabaseClient;
+
+export function setClerkTokenProvider(provider: (() => Promise<string | null>) | null): void {
+  clerkToken = provider;
+}
+
+export function getActiveSupabaseClient(): SupabaseClient | null {
+  return supabaseClient;
+}
+
+export async function getActiveAccessToken(): Promise<string | null> {
+  return clerkToken ? clerkToken() : null;
+}
 
 function getSupabase(): SupabaseClient {
-  if (!supabaseClient) {
+  const client = getActiveSupabaseClient();
+  if (!client) {
     throw new Error('Supabase is not configured. Add the project URL and publishable key to the deployment environment.');
   }
-  return supabaseClient;
+  return client;
 }
 
 async function isAdmin(): Promise<boolean> {
@@ -53,7 +62,6 @@ export const getStoredQueries = async (): Promise<ContactQuery[]> => {
   if (error) throw error;
   return (data ?? []) as ContactQuery[];
 };
-
 export const saveQuery = async (query: NewContactQuery): Promise<ContactQuery> => {
   const normalized = {
     name: query.name.trim(),
@@ -98,38 +106,9 @@ export const deleteQuery = async (id: string): Promise<ContactQuery[]> => {
 };
 
 export const isAuthenticated = async (): Promise<boolean> => {
-  const client = getSupabase();
-  const { data, error } = await client.auth.getSession();
-
-  if (error || !data.session) return false;
-
   try {
     return await isAdmin();
   } catch {
     return false;
   }
-};
-
-export const loginAdminSecure = async (email: string, password: string): Promise<boolean> => {
-  const client = getSupabase();
-  const { error } = await client.auth.signInWithPassword({
-    email: email.trim(),
-    password
-  });
-
-  if (error) return false;
-
-  try {
-    if (await isAdmin()) return true;
-  } catch {
-    // Sign out below when the database has no admin allowlist entry for this user.
-  }
-
-  await client.auth.signOut();
-  return false;
-};
-
-export const logoutAdmin = async (): Promise<void> => {
-  const { error } = await getSupabase().auth.signOut();
-  if (error) throw error;
 };

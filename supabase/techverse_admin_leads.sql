@@ -1,6 +1,6 @@
 -- TechVerse AI contact leads and admin access
 -- Run this in Supabase SQL Editor for project miqgajkwnyfhmkztnkud.
--- Admin email allowlisting is intentionally a separate manual step below.
+-- Clerk session email claims are checked against the server-side admin allowlist.
 
 create table if not exists public.contact_queries (
   id uuid primary key default gen_random_uuid(),
@@ -91,8 +91,7 @@ create policy "admins can delete contact leads"
   to authenticated
   using (public.is_techverse_admin());
 
--- After the admin email has an account in Supabase Auth, run this separately
--- after replacing the placeholder with that exact Auth user's email:
+-- Add authorized Clerk account emails to the allowlist when required:
 -- insert into public.techverse_admins (email)
 -- values ('YOUR_SUPABASE_AUTH_EMAIL')
 -- on conflict (email) do nothing;

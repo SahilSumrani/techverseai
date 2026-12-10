@@ -1,0 +1,4 @@
+project_id = "miqgajkwnyfhmkztnkud"
+
+[functions.team-admin]
+verify_jwt = false

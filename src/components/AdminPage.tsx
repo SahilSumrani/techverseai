@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useClerk } from '@clerk/react';
 import {
   getStoredQueries,
   updateQueryStatus,
   deleteQuery,
-  isAuthenticated,
-  loginAdminSecure,
-  logoutAdmin,
   ContactQuery
 } from '../services/queryService';
 import {
-  Lock,
   LogOut,
   Trash2,
   CheckCircle,
@@ -26,75 +23,78 @@ import {
   LayoutDashboard,
   Users,
   ListTodo,
-  WalletCards
+  WalletCards,
+  Activity
 } from 'lucide-react';
 import {
-  createNotification, createPayroll, createTask, getTeamRole, listMembers, listNotifications, setMemberRole, updateTask,
-  listPayroll, listTasks, listWorkLogs, sendTeamInvite, signOut as signOutTeam, subscribeToTeamChanges,
-  sendTeamEmail, type PayrollRecord, type TeamMember, type TeamNotification, type TeamRole, type TeamTask, type WorkLog
+  createNotification, createPayroll, createTask, getTeamRole, listActivity, listMembers, listNotifications, setMemberRole, updateTask,
+  listPayroll, listTasks, listWorkLogs, sendTeamInvite, subscribeToTeamChanges,
+  sendTeamEmail, type PayrollRecord, type TeamActivityEvent, type TeamMember, type TeamNotification, type TeamRole, type TeamTask, type WorkLog
 } from '../services/teamService';
 
+const makeUsername = (fullName: string, members: TeamMember[]): string => {
+  let base = fullName.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 23);
+  if (base.length < 2) base = `employee_${base || 'team'}`;
+  const used = new Set(members.map(member => member.username?.toLowerCase()).filter(Boolean));
+  let candidate = base;
+  let suffix = 2;
+  while (used.has(candidate)) {
+    const ending = `_${suffix++}`;
+    candidate = `${base.slice(0, 30 - ending.length)}${ending}`;
+  }
+  return candidate;
+};
+
+const ActivityList: React.FC<{ events: TeamActivityEvent[]; emptyText?: string }> = ({ events, emptyText = 'Team actions will show here as work happens.' }) => events.length === 0
+  ? <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">{emptyText}</div>
+  : <ol className="divide-y divide-slate-100">{events.map(event => <li key={event.id} className="flex gap-3 py-3 first:pt-1 last:pb-1"><span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Activity className="h-4 w-4"/></span><div className="min-w-0 flex-1"><p className="text-sm text-slate-800"><span className="font-semibold">{event.actor_name}</span> {event.summary}</p><p className="mt-1 text-xs text-slate-400">{new Date(event.created_at).toLocaleString()}</p></div></li>)}</ol>;
+
 export const AdminPage: React.FC = () => {
-  const [authed, setAuthed] = useState<boolean>(false);
-  const [username, setUsername] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
-  const [loginError, setLoginError] = useState<string>('');
-  const [authLoading, setAuthLoading] = useState(true);
+  const clerk = useClerk();
   const [queries, setQueries] = useState<ContactQuery[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedQuery, setSelectedQuery] = useState<ContactQuery | null>(null);
   const [teamRole, setTeamRole] = useState<TeamRole | null>(null);
-  const [tab, setTab] = useState<'overview' | 'leads' | 'team' | 'tasks' | 'payroll'>('overview');
+  const [tab, setTab] = useState<'overview' | 'leads' | 'team' | 'tasks' | 'payroll' | 'activity'>('overview');
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [tasks, setTasks] = useState<TeamTask[]>([]);
   const [payroll, setPayroll] = useState<PayrollRecord[]>([]);
   const [logs, setLogs] = useState<WorkLog[]>([]);
   const [notifications, setNotifications] = useState<TeamNotification[]>([]);
+  const [activity, setActivity] = useState<TeamActivityEvent[]>([]);
   const [teamBusy, setTeamBusy] = useState(false);
   const [teamMessage, setTeamMessage] = useState('');
-  const [inviteForm, setInviteForm] = useState({ email: '', full_name: '', title: '', department: '' });
+  const [inviteForm, setInviteForm] = useState({ email: '', username: '', full_name: '', title: '', department: '' });
+  const [usernameEdited, setUsernameEdited] = useState(false);
   const [taskForm, setTaskForm] = useState({ title: '', description: '', assignee_id: '', priority: 'normal' as TeamTask['priority'], due_at: '' });
   const [payForm, setPayForm] = useState({ employee_id: '', period: new Date().toISOString().slice(0, 7) + '-01', amount: '', status: 'draft' as PayrollRecord['status'], note: '' });
   const [noticeForm, setNoticeForm] = useState({ recipient_id: '', title: '', body: '' });
   const [memberSearch, setMemberSearch] = useState('');
 
   const refreshTeam = async () => {
-    const [nextRole, nextMembers, nextTasks, nextPayroll, nextLogs, nextNotifications] = await Promise.all([
-      getTeamRole(), listMembers(), listTasks(), listPayroll(), listWorkLogs(), listNotifications()
+    const [nextRole, nextMembers, nextTasks, nextPayroll, nextLogs, nextNotifications, nextActivity] = await Promise.all([
+      getTeamRole(), listMembers(), listTasks(), listPayroll(), listWorkLogs(), listNotifications(), listActivity()
     ]);
     if (nextRole === 'none' || nextRole === 'employee') throw new Error('This account is not an administrator.');
-    setTeamRole(nextRole); setMembers(nextMembers); setTasks(nextTasks); setPayroll(nextPayroll); setLogs(nextLogs); setNotifications(nextNotifications);
+    setTeamRole(nextRole); setMembers(nextMembers); setTasks(nextTasks); setPayroll(nextPayroll); setLogs(nextLogs); setNotifications(nextNotifications); setActivity(nextActivity);
   };
 
   useEffect(() => {
     let active = true;
-
-    const loadAdminSession = async () => {
+    void (async () => {
       try {
-        const authenticated = await isAuthenticated();
-        if (!active) return;
-        setAuthed(authenticated);
-        if (authenticated) {
-          setQueries(await getStoredQueries());
-          try {
-            await refreshTeam();
-          } catch (teamError) { console.error('Could not load team workspace.', teamError); setTeamMessage(teamError instanceof Error ? teamError.message : 'Could not load team workspace.'); }
-        }
+        const [storedQueries] = await Promise.all([getStoredQueries(), refreshTeam()]);
+        if (active) setQueries(storedQueries);
       } catch (error) {
-        console.error('Could not load the admin session:', error);
-        if (active) setLoginError('Admin service is unavailable. Please try again later.');
-      } finally {
-        if (active) setAuthLoading(false);
+        console.error('Could not load the admin workspace:', error);
+        if (active) setTeamMessage('Some workspace information could not be loaded. Refresh to try again.');
       }
-    };
-
-    void loadAdminSession();
+    })();
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (!authed) return;
     const teamChannel = subscribeToTeamChanges(() => {
       void Promise.all([refreshTeam(), getStoredQueries().then(setQueries)]).catch((error) => {
         console.error('Could not sync workspace updates:', error);
@@ -102,38 +102,10 @@ export const AdminPage: React.FC = () => {
       });
     });
     return () => { void teamChannel.unsubscribe(); };
-  }, [authed]);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const success = await loginAdminSecure(username, password);
-      if (!success) {
-        setLoginError('Invalid Username or Password! Access Denied.');
-        return;
-      }
-
-      const storedQueries = await getStoredQueries();
-      setAuthed(true);
-      setLoginError('');
-      setPassword('');
-      setUsername('');
-      setQueries(storedQueries);
-      try { await refreshTeam(); } catch (teamError) { console.error('Could not load team workspace.', teamError); setTeamMessage(teamError instanceof Error ? teamError.message : 'Could not load team workspace.'); }
-    } catch (error) {
-      console.error('Admin sign in failed:', error);
-      setLoginError('Admin service is unavailable. Please try again later.');
-    }
-  };
+  }, []);
 
   const handleLogout = async () => {
-    try {
-      await signOutTeam();
-    } catch (error) {
-      console.error('Admin sign out failed:', error);
-    }
-    setAuthed(false);
-    setSelectedQuery(null);
+    await clerk.signOut();
   };
 
   const handleStatusChange = async (id: string, status: 'new' | 'contacted' | 'resolved') => {
@@ -227,81 +199,6 @@ export const AdminPage: React.FC = () => {
     { label: 'Unread updates', value: notifications.filter(n => !n.read_at).length, icon: MessageSquare, iconBg: 'bg-sky-50', iconText: 'text-sky-700', note: 'Team notifications' },
   ];
 
-  // Login Screen
-  if (authLoading) {
-    return <div className="flex min-h-screen items-center justify-center bg-slate-50 px-5 text-slate-700"><div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm"><RefreshCw className="h-5 w-5 animate-spin text-blue-600" /><span className="text-sm font-medium">Checking your secure workspace…</span></div></div>;
-  }
-
-  if (!authed) {
-    return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-poppins selection:bg-blue-100 selection:text-blue-900 dashboard-enter">
-        <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-8 shadow-xl relative overflow-hidden">
-            {/* Glow accent */}
-            <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-600/20 rounded-full blur-3xl" />
-            <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-indigo-600/20 rounded-full blur-3xl" />
-
-            <div className="relative z-10 text-center">
-              <div className="w-16 h-16 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6 text-blue-600">
-                <Lock className="w-8 h-8" />
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2" style={{ fontFamily: 'Matter, sans-serif' }}>
-                Admin Security Portal
-              </h1>
-              <p className="text-slate-500 text-xs sm:text-sm mb-6">
-                Enter your security credentials to access customer inquiries dashboard.
-              </p>
-
-              {loginError && (
-                <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium">
-                  {loginError}
-                </div>
-              )}
-
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Admin Username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                  />
-                </div>
-
-                <div className="relative">
-                  <input
-                    type="password"
-                    required
-                    placeholder="Admin Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3.5 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl shadow-lg hover:shadow-blue-500/25 transition-all text-sm flex items-center justify-center gap-2"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Authenticate &amp; Access Dashboard</span>
-                </button>
-              </form>
-
-              <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
-                Techverse Encrypted Admin System
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    );
-  }
-
   // Admin Dashboard Screen
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-poppins selection:bg-blue-100 selection:text-blue-900 dashboard-enter lg:pl-[264px]">
@@ -309,17 +206,17 @@ export const AdminPage: React.FC = () => {
         <a href="/" className="flex h-[78px] items-center gap-3 border-b border-slate-100 px-6"><img src="/logo.png" alt="Techverse" className="h-10 w-10 rounded-xl border border-slate-100 bg-white p-1" /><span className="text-sm font-semibold tracking-tight text-slate-900">TechVerse AI<span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[.16em] text-slate-400">Workspace</span></span></a>
         <div className="px-5 pt-6"><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Workspace</p><span className="mt-3 inline-flex rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[.12em] text-blue-700">{teamRole === 'owner' ? 'Owner access' : 'Admin access'}</span></div>
         <nav aria-label="Admin navigation" className="mt-5 flex-1 space-y-1 px-3">
-          {([['overview','Overview',LayoutDashboard], ['leads','Leads',MessageSquare], ['team','Team & access',Users], ['tasks','Tasks',ListTodo], ['payroll','Payroll',WalletCards]] as const).map(([key,label,Icon]) => <button key={key} onClick={() => setTab(key)} aria-current={tab===key?'page':undefined} className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-all ${tab===key?'bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100':'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}><Icon className={`h-[18px] w-[18px] ${tab===key?'text-blue-600':'text-slate-400 group-hover:text-slate-600'}`}/>{label}{key==='leads'&&queries.filter(q=>q.status==='new').length>0&&<span className="ml-auto rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold text-white">{queries.filter(q=>q.status==='new').length}</span>}</button>)}
+          {([['overview','Overview',LayoutDashboard], ['activity','Activity',Activity], ['leads','Leads',MessageSquare], ['team','Team & access',Users], ['tasks','Tasks',ListTodo], ['payroll','Payroll',WalletCards]] as const).map(([key,label,Icon]) => <button key={key} onClick={() => setTab(key)} aria-current={tab===key?'page':undefined} className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-all ${tab===key?'bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100':'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}><Icon className={`h-[18px] w-[18px] ${tab===key?'text-blue-600':'text-slate-400 group-hover:text-slate-600'}`}/>{label}{key==='activity'&&activity.length>0&&<span className="ml-auto rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold text-white">{activity.length}</span>}{key==='leads'&&queries.filter(q=>q.status==='new').length>0&&<span className="ml-auto rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold text-white">{queries.filter(q=>q.status==='new').length}</span>}</button>)}
         </nav>
         <div className="border-t border-slate-100 p-4"><div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">{teamRole==='owner'?'O':'A'}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-800">{teamRole==='owner'?'Workspace owner':'Workspace admin'}</p><p className="text-[10px] capitalize text-slate-500">{teamRole} account</p></div></div></div>
       </aside>
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-7"><div className="mx-auto flex h-[78px] max-w-[1500px] items-center justify-between"><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-blue-600 lg:hidden">TechVerse AI</p><h1 className="truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">{tab==='overview'?'Workspace overview':tab==='leads'?'Customer leads':tab==='team'?'People & access':tab==='tasks'?'Work management':'Payroll records'}</h1></div><div className="flex items-center gap-2"><span className="hidden items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 sm:flex"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"/>Live workspace</span><button onClick={() => void refreshWorkspace()} disabled={teamBusy} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-60" title="Refresh workspace"><RefreshCw className={`h-4 w-4 ${teamBusy?'animate-spin':''}`} /><span className="hidden sm:inline">{teamBusy?'Updating…':'Refresh'}</span></button><button onClick={handleLogout} className="flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"><LogOut className="h-4 w-4"/><span className="hidden sm:inline">Sign out</span></button></div></div></header>
-      <nav aria-label="Admin navigation" className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden"><div className="flex gap-1 overflow-x-auto">{([['overview','Overview',LayoutDashboard], ['leads','Leads',MessageSquare], ['team','Team',Users], ['tasks','Tasks',ListTodo], ['payroll','Payroll',WalletCards]] as const).map(([key,label,Icon])=><button key={key} onClick={()=>setTab(key)} aria-current={tab===key?'page':undefined} className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${tab===key?'bg-blue-50 text-blue-700':'text-slate-500 hover:bg-slate-50'}`}><Icon className="h-4 w-4"/>{label}</button>)}</div></nav>
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-7"><div className="mx-auto flex h-[78px] max-w-[1500px] items-center justify-between"><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-blue-600 lg:hidden">TechVerse AI</p><h1 className="truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">{tab==='overview'?'Workspace overview':tab==='activity'?'Team activity':tab==='leads'?'Customer leads':tab==='team'?'People & access':tab==='tasks'?'Work management':'Payroll records'}</h1></div><div className="flex items-center gap-2"><span className="hidden items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 sm:flex"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"/>Live workspace</span><button onClick={() => void refreshWorkspace()} disabled={teamBusy} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 disabled:opacity-60" title="Refresh workspace"><RefreshCw className={`h-4 w-4 ${teamBusy?'animate-spin':''}`} /><span className="hidden sm:inline">{teamBusy?'Updating…':'Refresh'}</span></button><button onClick={handleLogout} className="flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"><LogOut className="h-4 w-4"/><span className="hidden sm:inline">Sign out</span></button></div></div></header>
+      <nav aria-label="Admin navigation" className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden"><div className="flex gap-1 overflow-x-auto">{([['overview','Overview',LayoutDashboard], ['activity','Activity',Activity], ['leads','Leads',MessageSquare], ['team','Team',Users], ['tasks','Tasks',ListTodo], ['payroll','Payroll',WalletCards]] as const).map(([key,label,Icon])=><button key={key} onClick={()=>setTab(key)} aria-current={tab===key?'page':undefined} className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${tab===key?'bg-blue-50 text-blue-700':'text-slate-500 hover:bg-slate-50'}`}><Icon className="h-4 w-4"/>{label}</button>)}</div></nav>
 
       {tab !== 'leads' && (
         <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700">Company workspace</p><h1 className="mt-1 text-3xl font-semibold text-slate-900">{tab === 'overview' ? 'Team overview' : tab === 'team' ? 'People & access' : tab === 'tasks' ? 'Work management' : 'Payroll records'}</h1><p className="mt-2 text-sm text-slate-500">{tab === 'overview' ? 'A live snapshot of team capacity and assigned work.' : 'Manage active staff, assignments, workload and private salary records.'}</p></div>
+            <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700">Company workspace</p><h1 className="mt-1 text-3xl font-semibold text-slate-900">{tab === 'overview' ? 'Team overview' : tab === 'activity' ? 'Team activity' : tab === 'team' ? 'People & access' : tab === 'tasks' ? 'Work management' : 'Payroll records'}</h1><p className="mt-2 text-sm text-slate-500">{tab === 'overview' ? 'A live snapshot of team capacity and assigned work.' : tab === 'activity' ? 'Recent sign-ins, assignments, progress and team updates.' : 'Manage active staff, assignments, workload and private salary records.'}</p></div>
             <button onClick={() => void refreshWorkspace()} disabled={teamBusy} className="flex items-center gap-2 self-start rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${teamBusy?'animate-spin':''}`} /> {teamBusy ? 'Updating…' : 'Refresh'}</button>
           </div>
           {teamMessage && <div role="status" className="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{teamMessage}</div>}
@@ -338,6 +235,7 @@ export const AdminPage: React.FC = () => {
               ))}
             </section>
             {teamRole === 'owner' && <div className="mb-6 flex flex-col gap-2 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-slate-900">Owner control</p><p className="mt-1 text-sm text-slate-600">You keep owner access. Team admins can run daily work; change their access in the Team tab.</p></div><span className="w-fit rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">Full control</span></div>}
+            {tab === 'activity' && <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="mb-4 flex items-center justify-between"><div><h2 className="text-lg font-semibold text-slate-900">Live team activity</h2><p className="mt-1 text-sm text-slate-500">Actions are recorded as tasks and updates change.</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">Live</span></div><ActivityList events={activity}/></section>}
             {tab === 'overview' && <section className="mb-6 grid gap-5 xl:grid-cols-[1.25fr_.75fr]">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-900">Team workload</h2><p className="mt-1 text-sm text-slate-500">Open assignments and logged hours by teammate.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">Live data</span></div>
                 {workload.length ? <div className="mt-6 space-y-5">{workload.map(person=><div key={person.name}><div className="flex items-center justify-between gap-3 text-sm"><span className="font-medium text-slate-800">{person.name}</span><span className="text-slate-500">{person.openTasks} open · {person.hours.toFixed(1)} hrs</span></div><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="dashboard-chart-bar h-full rounded-full bg-blue-600" style={{width:`${person.openTasks ? Math.max(6, person.openTasks / maxOpenTasks * 100) : 0}%`}} /></div></div>)}</div> : <div className="mt-6 rounded-xl bg-slate-50 px-4 py-10 text-center"><p className="font-medium text-slate-700">No active teammates yet</p><p className="mt-1 text-sm text-slate-500">Team activity will appear here when people join and receive assignments.</p></div>}
@@ -346,16 +244,19 @@ export const AdminPage: React.FC = () => {
             </section>}
             {tab === 'team' && <div className="grid gap-5 xl:grid-cols-[.85fr_1.15fr]">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-                <form onSubmit={async e=>{e.preventDefault();setTeamBusy(true);setTeamMessage('');try{await sendTeamInvite(inviteForm.email,inviteForm.full_name,inviteForm.title,inviteForm.department);setInviteForm({email:'',full_name:'',title:'',department:''});setTeamMessage('Secure account invitation sent. The employee sets their own password from the link.');await refreshTeam();}catch(err){setTeamMessage(err instanceof Error?err.message:'Invitation failed. Check the server function and email provider setup.');}finally{setTeamBusy(false);}}}>
-                <h2 className="text-lg font-semibold text-slate-900">Invite a teammate</h2><p className="mt-1 text-sm text-slate-500">New accounts join as employees. As owner, you can promote trusted teammates to admin after they join.</p>
-                {(['full_name','email','title','department'] as const).map(field=><label key={field} className="mt-4 block text-xs font-medium capitalize text-slate-600">{field.replace('_',' ')}<input required={field==='full_name'||field==='email'} type={field==='email'?'email':'text'} value={inviteForm[field]} onChange={e=>setInviteForm({...inviteForm,[field]:e.target.value})} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500" /></label>)}
+                <form id="team-invite-form" onSubmit={async e=>{e.preventDefault();setTeamBusy(true);setTeamMessage('');try{const inviteRoute=await sendTeamInvite(inviteForm.email,inviteForm.username,inviteForm.full_name,inviteForm.title,inviteForm.department);setInviteForm({email:'',username:'',full_name:'',title:'',department:''});setUsernameEdited(false);setTeamMessage(`Invitation sent. Workspace URL: ${window.location.origin}${inviteRoute}`);await refreshTeam();}catch(err){setTeamMessage(err instanceof Error?err.message:'Could not send the invitation. Please try again or contact support.');}finally{setTeamBusy(false);}}}>
+                <h2 className="text-lg font-semibold text-slate-900">Invite a teammate</h2><p className="mt-1 text-sm text-slate-500">Send a private invitation. New team members get employee access after accepting it.</p>
+                <label className="mt-4 block text-xs font-medium text-slate-600">Full name<input required type="text" autoComplete="name" value={inviteForm.full_name} onChange={e=>setInviteForm(form=>({...form,full_name:e.target.value,...(!usernameEdited?{username:makeUsername(e.target.value,members)}:{})}))} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500" /></label>
+                <label className="mt-4 block text-xs font-medium text-slate-600">Work email<input required type="email" autoComplete="email" value={inviteForm.email} onChange={e=>setInviteForm({...inviteForm,email:e.target.value})} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500" /></label>
+                <label className="mt-4 block text-xs font-medium text-slate-600">Workspace username (optional)<input pattern="[a-z0-9][a-z0-9_-]{1,29}" title="Use 2–30 lowercase letters, numbers, underscores or hyphens." autoCapitalize="none" value={inviteForm.username} onChange={e=>{setUsernameEdited(true);setInviteForm({...inviteForm,username:e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g,'')});}} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500" /><span className="mt-1 block text-slate-500">Suggested from the name; edit it if needed. The link is made unique automatically.</span></label>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="block text-xs font-medium text-slate-600">Job title (optional)<input type="text" value={inviteForm.title} onChange={e=>setInviteForm({...inviteForm,title:e.target.value})} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500" /></label><label className="block text-xs font-medium text-slate-600">Department (optional)<input type="text" value={inviteForm.department} onChange={e=>setInviteForm({...inviteForm,department:e.target.value})} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500" /></label></div>
                 <button disabled={teamBusy} className="mt-5 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">Send invite</button>
                 </form>
                 <form className="mt-6 border-t border-slate-200 pt-5" onSubmit={async e=>{e.preventDefault();setTeamBusy(true);try{await createNotification(noticeForm.recipient_id,noticeForm.title,noticeForm.body);let emailSent=false;try{emailSent=await sendTeamEmail(noticeForm.recipient_id,noticeForm.title,noticeForm.body);}catch(emailError){console.error('Could not email employee update:',emailError);}setNoticeForm({recipient_id:'',title:'',body:''});setTeamMessage(emailSent?'In-app notification and email sent.':'In-app notification sent. Email needs verified Resend setup (RESEND_API_KEY and EMAIL_FROM).');await refreshTeam();}catch(err){setTeamMessage(err instanceof Error?err.message:'Could not send update.');}finally{setTeamBusy(false);}}}>
                   <h3 className="font-medium text-slate-900">Send an in-app update</h3><select required value={noticeForm.recipient_id} onChange={e=>setNoticeForm({...noticeForm,recipient_id:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"><option value="">Choose a teammate</option>{members.filter(m=>m.active&&m.role==='employee').map(m=><option key={m.user_id} value={m.user_id}>{m.full_name} · {m.email}</option>)}</select><input required placeholder="Title" value={noticeForm.title} onChange={e=>setNoticeForm({...noticeForm,title:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/><textarea required placeholder="Message" rows={3} value={noticeForm.body} onChange={e=>setNoticeForm({...noticeForm,body:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/><button className="mt-3 rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-900">Send notification</button>
                 </form>
               </div>
-              <div className="space-y-3"><label className="relative block"><Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400"/><input type="search" value={memberSearch} onChange={event=>setMemberSearch(event.target.value)} placeholder="Search name, email, team or role" aria-label="Search team members" className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500"/></label>{filteredMembers.map(member=><article key={member.user_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{member.full_name}</h3><p className="mt-1 text-sm text-slate-500">{member.email}</p><p className="mt-2 text-xs text-slate-500">{[member.title,member.department].filter(Boolean).join(' · ')||'Role not set'}</p></div>{teamRole === 'owner' && member.role !== 'owner' ? <label className="text-xs font-medium text-slate-500">Access<select aria-label={`Access for ${member.full_name}`} value={member.role} disabled={teamBusy} onChange={event=>void changeMemberRole(member.user_id,event.target.value as Exclude<TeamRole,'owner'>)} className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm capitalize text-slate-800 disabled:opacity-60"><option value="employee">Employee</option><option value="admin">Admin</option></select></label> : <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${member.role==='owner'?'bg-blue-50 text-blue-800':'bg-violet-50 text-violet-700'}`}>{member.role} · {member.active?'active':'inactive'}</span>}</div><div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500"><span>{tasks.filter(t=>t.assignee_id===member.user_id&&t.status!=='done').length} open assignments</span><span>{(logs.filter(l=>l.employee_id===member.user_id).reduce((s,l)=>s+l.minutes,0)/60).toFixed(1)} hours logged</span><a href={`mailto:${member.email}`} className="ml-auto font-medium text-blue-700">Email teammate</a></div></article>)}{members.length===0&&<div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">No team members have joined yet. Invite someone to start assigning work.</div>}{members.length>0&&filteredMembers.length===0&&<div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No teammates match “{memberSearch}”.</div>}</div>
+              <div className="space-y-3"><label className="relative block"><Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400"/><input type="search" value={memberSearch} onChange={event=>setMemberSearch(event.target.value)} placeholder="Search name, email, team or role" aria-label="Search team members" className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500"/></label>{filteredMembers.map(member=><article key={member.user_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{member.full_name}</h3><p className="mt-1 text-sm text-slate-500">{member.email}</p><p className="mt-2 text-xs text-slate-500">{[member.title,member.department].filter(Boolean).join(' · ')||'Role not set'}</p>{member.username&&<p className="mt-1 text-xs text-blue-700">/{member.role==='employee'?'employee':'admindashboard'}/{member.username}</p>}{!member.clerk_user_id&&member.invitation_status!=='pending'&&<button type="button" onClick={()=>{setInviteForm({email:member.email,username:member.username??'',full_name:member.full_name,title:member.title,department:member.department});setUsernameEdited(true);document.getElementById('team-invite-form')?.scrollIntoView({behavior:'smooth',block:'center'});}} className="mt-2 text-xs font-semibold text-blue-700 hover:text-blue-900">Prepare Clerk invite for this profile</button>}</div>{teamRole === 'owner' && member.role !== 'owner' ? <label className="text-xs font-medium text-slate-500">Access<select aria-label={`Access for ${member.full_name}`} value={member.role} disabled={teamBusy||!member.active} onChange={event=>void changeMemberRole(member.user_id,event.target.value as Exclude<TeamRole,'owner'>)} className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm capitalize text-slate-800 disabled:opacity-60"><option value="employee">Employee</option><option value="admin">Admin</option></select></label> : <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${member.role==='owner'?'bg-blue-50 text-blue-800':'bg-violet-50 text-violet-700'}`}>{member.role} · {member.invitation_status==='pending'?'invited':member.active?'active':'inactive'}</span>}</div><div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500"><span>{tasks.filter(t=>t.assignee_id===member.user_id&&t.status!=='done').length} open assignments</span><span>{(logs.filter(l=>l.employee_id===member.user_id).reduce((s,l)=>s+l.minutes,0)/60).toFixed(1)} hours logged</span><a href={`mailto:${member.email}`} className="ml-auto font-medium text-blue-700">Email teammate</a></div></article>)}{members.length===0&&<div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">No team members have joined yet. Invite someone to start assigning work.</div>}{members.length>0&&filteredMembers.length===0&&<div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No teammates match “{memberSearch}”.</div>}</div>
             </div>}
             {tab === 'tasks' && <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
               <form onSubmit={async e=>{e.preventDefault();setTeamBusy(true);try{await createTask({...taskForm,due_at:taskForm.due_at||null});let emailSent=false;try{emailSent=await sendTeamEmail(taskForm.assignee_id,`New task: ${taskForm.title}`,`${taskForm.description||'A new task has been assigned to you.'}${taskForm.due_at?`\nDue date: ${taskForm.due_at}`:''}\nOpen your workspace: ${window.location.origin}/employee`);}catch(emailError){console.error('Could not email task assignment:',emailError);}setTaskForm({title:'',description:'',assignee_id:'',priority:'normal',due_at:''});setTeamMessage(emailSent?'Task assigned; employee received an in-app alert and email.':'Task assigned; in-app alert is ready. Email requires verified Resend configuration.');await refreshTeam();}catch(err){setTeamMessage(err instanceof Error?err.message:'Could not assign task.');}finally{setTeamBusy(false);}}} className="h-fit rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><h2 className="text-lg font-semibold text-slate-900">Assign work</h2><input required placeholder="Task name" value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/><textarea placeholder="What needs to be done?" rows={4} value={taskForm.description} onChange={e=>setTaskForm({...taskForm,description:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/><select required value={taskForm.assignee_id} onChange={e=>setTaskForm({...taskForm,assignee_id:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"><option value="">Assign to</option>{members.filter(m=>m.active&&m.role==='employee').map(m=><option key={m.user_id} value={m.user_id}>{m.full_name}</option>)}</select><div className="mt-3 grid grid-cols-2 gap-3"><select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as TeamTask['priority']})} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"><option value="low">Low priority</option><option value="normal">Normal priority</option><option value="high">High priority</option><option value="urgent">Urgent</option></select><input type="date" value={taskForm.due_at} onChange={e=>setTaskForm({...taskForm,due_at:e.target.value})} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/></div><button disabled={teamBusy} className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">Assign task</button></form>

@@ -1,5 +1,5 @@
 -- TechVerse AI team portal. Run after techverse_admin_leads.sql.
--- The bootstrap owner must already exist in Supabase Auth. Passwords are never stored here.
+-- Supabase stores team data only. Clerk handles sign-in and invitations.
 
 alter table public.techverse_admins add column if not exists role text not null default 'owner'
   check (role in ('owner', 'admin'));
@@ -12,7 +12,7 @@ delete from public.techverse_admins
 where lower(btrim(email)) = 'admin@techverseai.in';
 
 create table if not exists public.company_members (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+  user_id uuid primary key default gen_random_uuid(),
   email text not null unique,
   full_name text not null check (char_length(btrim(full_name)) between 1 and 120),
   title text not null default '',
@@ -131,33 +131,12 @@ grant execute on function public.is_techverse_manager() to authenticated;
 grant execute on function public.techverse_current_role() to authenticated;
 grant execute on function public.techverse_set_member_role(uuid, text) to authenticated;
 
-create or replace function public.techverse_bootstrap_owner()
-returns trigger language plpgsql security definer set search_path = '' as $function$
-declare allowed_role text;
-begin
-  select a.role into allowed_role from public.techverse_admins a
-  where lower(btrim(a.email)) = lower(new.email);
-  if allowed_role is not null then
-    insert into public.company_members (user_id, email, full_name, role)
-    values (new.id, new.email, coalesce(nullif(new.raw_user_meta_data ->> 'full_name', ''), split_part(new.email, '@', 1)), allowed_role)
-    on conflict (user_id) do update set role = excluded.role, email = excluded.email, updated_at = now();
-  end if;
-  return new;
-end;
-$function$;
-
-drop trigger if exists techverse_auth_user_bootstrap on auth.users;
-drop trigger if exists techverse_auth_user_bootstrap_email on auth.users;
-create trigger techverse_auth_user_bootstrap after insert on auth.users
-for each row execute function public.techverse_bootstrap_owner();
-create trigger techverse_auth_user_bootstrap_email after update of email on auth.users
-for each row execute function public.techverse_bootstrap_owner();
-
--- Backfill pre-existing allowlisted Auth users.
-insert into public.company_members (user_id, email, full_name, role)
-select u.id, u.email, coalesce(nullif(u.raw_user_meta_data ->> 'full_name', ''), split_part(u.email, '@', 1)), a.role
-from auth.users u join public.techverse_admins a on lower(a.email) = lower(u.email)
-on conflict (user_id) do update set role = excluded.role, email = excluded.email, updated_at = now();
+-- Seed owner/admin business profiles without creating Supabase Auth accounts.
+insert into public.company_members (email, full_name, role)
+select lower(btrim(a.email)), split_part(lower(btrim(a.email)), '@', 1), a.role
+from public.techverse_admins a
+where a.role in ('owner', 'admin')
+on conflict (email) do nothing;
 
 update public.company_members
 set role = 'employee', updated_at = now()

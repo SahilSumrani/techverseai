@@ -1,5 +1,6 @@
 import React from 'react';
-import { ClerkProvider, Show, SignIn, UserButton } from '@clerk/react';
+import { ClerkDegraded, ClerkFailed, ClerkLoading, ClerkProvider, Show, SignIn, UserButton } from '@clerk/react';
+import { AlertTriangle, LoaderCircle } from 'lucide-react';
 
 const env = (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env;
 const clerkPublishableKey = env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -19,6 +20,35 @@ export const AdminClerkGate: React.FC<{ children: React.ReactNode }> = ({ childr
 
   return (
     <ClerkProvider publishableKey={clerkPublishableKey}>
+      <ClerkLoading>
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-10 text-slate-900">
+          <section role="status" className="flex w-full max-w-md flex-col items-center rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+            <LoaderCircle aria-hidden="true" className="h-7 w-7 animate-spin text-blue-600" />
+            <h1 className="mt-4 text-lg font-semibold">Loading admin sign-in</h1>
+            <p className="mt-2 text-sm text-slate-500">Connecting to the secure sign-in service…</p>
+          </section>
+        </main>
+      </ClerkLoading>
+      <ClerkDegraded>
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-10 text-slate-900">
+          <section role="status" className="w-full max-w-md rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm">
+            <AlertTriangle aria-hidden="true" className="mx-auto h-7 w-7 text-amber-600" />
+            <h1 className="mt-4 text-lg font-semibold">Sign-in service is reconnecting</h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600">The admin workspace is protected while Clerk reconnects. Please refresh this page in a moment.</p>
+            <button type="button" onClick={() => window.location.reload()} className="mt-5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Refresh page</button>
+          </section>
+        </main>
+      </ClerkDegraded>
+      <ClerkFailed>
+        <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-10 text-slate-900">
+          <section role="alert" className="w-full max-w-md rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-sm">
+            <AlertTriangle aria-hidden="true" className="mx-auto h-7 w-7 text-rose-600" />
+            <h1 className="mt-4 text-lg font-semibold">Admin sign-in is unavailable</h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600">The secure sign-in service could not load. Check that the Clerk domain and its DNS records are verified, then try again.</p>
+            <button type="button" onClick={() => window.location.reload()} className="mt-5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Try again</button>
+          </section>
+        </main>
+      </ClerkFailed>
       <Show when="signed-out">
         <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 text-slate-900">
           <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_20px_60px_-30px_rgba(15,23,42,.25)] sm:p-9">

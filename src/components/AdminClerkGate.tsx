@@ -57,7 +57,7 @@ export const AdminClerkGate: React.FC<{ children: React.ReactNode }> = ({ childr
               <h1 className="mt-2 text-2xl font-semibold tracking-tight">Sign in to the admin workspace</h1>
               <p className="mt-2 text-sm leading-6 text-slate-500">Use your authorized Clerk account. Supabase will continue to verify access to leads, team, tasks, and payroll.</p>
             </div>
-            <SignIn routing="hash" />
+            <SignIn routing="hash" forceRedirectUrl="/admin" />
           </section>
         </main>
       </Show>

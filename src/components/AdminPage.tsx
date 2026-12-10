@@ -219,6 +219,13 @@ export const AdminPage: React.FC = () => {
     { label: 'In review', count: tasks.filter((task) => task.status === 'review').length, tone: 'bg-violet-500' },
     { label: 'Completed', count: tasks.filter((task) => task.status === 'done').length, tone: 'bg-emerald-600' },
   ];
+  const dashboardStats = [
+    { label: 'Employees', value: members.filter(m => m.active && m.role === 'employee').length, icon: Users, iconBg: 'bg-blue-50', iconText: 'text-blue-700', note: 'Active team members' },
+    { label: 'Admins', value: members.filter(m => m.active && m.role === 'admin').length, icon: ShieldCheck, iconBg: 'bg-violet-50', iconText: 'text-violet-700', note: 'Workspace managers' },
+    { label: 'Open work', value: tasks.filter(t => t.status !== 'done').length, icon: ListTodo, iconBg: 'bg-amber-50', iconText: 'text-amber-700', note: 'Assignments in progress' },
+    { label: 'Completed', value: tasks.filter(t => t.status === 'done').length, icon: CheckCircle, iconBg: 'bg-emerald-50', iconText: 'text-emerald-700', note: 'Finished assignments' },
+    { label: 'Unread updates', value: notifications.filter(n => !n.read_at).length, icon: MessageSquare, iconBg: 'bg-sky-50', iconText: 'text-sky-700', note: 'Team notifications' },
+  ];
 
   // Login Screen
   if (authLoading) {
@@ -318,9 +325,18 @@ export const AdminPage: React.FC = () => {
           {teamMessage && <div role="status" className="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{teamMessage}</div>}
           {!teamRole && <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Apply <code>supabase/techverse_team_portal.sql</code> in Supabase SQL Editor to enable team tools. Admin login and leads remain available.</div>}
           {teamRole && <>
-            <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{[
-              ['Employees', members.filter(m=>m.active&&m.role==='employee').length, 'bg-blue-500'], ['Admins', members.filter(m=>m.active&&m.role==='admin').length, 'bg-violet-500'], ['Open work', tasks.filter(t=>t.status!=='done').length, 'bg-amber-500'], ['Completed', tasks.filter(t=>t.status==='done').length, 'bg-emerald-500'], ['Unread updates', notifications.filter(n=>!n.read_at).length, 'bg-sky-500']
-            ].map(([label,value,tone])=><div key={label} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-center justify-between"><p className="text-sm text-slate-500">{label}</p><span className={`h-2.5 w-2.5 rounded-full ${tone}`} /></div><p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value}</p></div>)}</section>
+            {/* BoardUI stat-card pattern, adapted to this Vite/Tailwind 3 admin route. */}
+            <section aria-label="Workspace summary" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+              {dashboardStats.map(({ label, value, icon: Icon, iconBg, iconText, note }) => (
+                <article key={label} className="group min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:p-5">
+                  <div className="flex items-center gap-3">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}><Icon aria-hidden="true" className={`h-5 w-5 ${iconText}`} /></span>
+                    <div className="min-w-0"><p className="truncate text-sm font-medium text-slate-600">{label}</p><p className="mt-1 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">{value}</p></div>
+                  </div>
+                  <p className="mt-3 truncate border-t border-slate-100 pt-3 text-xs text-slate-500">{note}</p>
+                </article>
+              ))}
+            </section>
             {teamRole === 'owner' && <div className="mb-6 flex flex-col gap-2 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-slate-900">Owner control</p><p className="mt-1 text-sm text-slate-600">You keep owner access. Team admins can run daily work; change their access in the Team tab.</p></div><span className="w-fit rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">Full control</span></div>}
             {tab === 'overview' && <section className="mb-6 grid gap-5 xl:grid-cols-[1.25fr_.75fr]">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-900">Team workload</h2><p className="mt-1 text-sm text-slate-500">Open assignments and logged hours by teammate.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">Live data</span></div>

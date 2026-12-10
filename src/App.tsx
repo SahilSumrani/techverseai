@@ -22,6 +22,7 @@ const TermsPage = lazy(() => import('./components/TermsPage').then(m => ({ defau
 const PrivacyPage = lazy(() => import('./components/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 const RefundPage = lazy(() => import('./components/RefundPage').then(m => ({ default: m.RefundPage })));
 const AdminPage = lazy(() => import('./components/AdminPage').then(m => ({ default: m.AdminPage })));
+const AdminClerkGate = lazy(() => import('./components/AdminClerkGate').then(m => ({ default: m.AdminClerkGate })));
 const EmployeePortal = lazy(() => import('./components/EmployeePortal').then(m => ({ default: m.EmployeePortal })));
 
 const HomePage: React.FC = () => (
@@ -122,7 +123,7 @@ export const App: React.FC = () => {
   }, [pathname]);
 
   const renderContent = () => {
-    if (pathname === '/admin') return <AdminPage />;
+    if (pathname === '/admin') return <AdminClerkGate><AdminPage /></AdminClerkGate>;
     if (pathname === '/employee') return <EmployeePortal />;
     if (pathname === '/terms') return <TermsPage />;
     if (pathname === '/privacy') return <PrivacyPage />;

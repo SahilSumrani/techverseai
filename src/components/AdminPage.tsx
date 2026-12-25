@@ -24,7 +24,9 @@ import {
   Users,
   ListTodo,
   WalletCards,
-  Activity
+  Activity,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import {
   createNotification, createPayroll, createTask, getTeamRole, listActivity, listMembers, listNotifications, setMemberRole, updateTask,
@@ -49,6 +51,13 @@ const ActivityList: React.FC<{ events: TeamActivityEvent[]; emptyText?: string }
   ? <div className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">{emptyText}</div>
   : <ol className="divide-y divide-slate-100">{events.map(event => <li key={event.id} className="flex gap-3 py-3 first:pt-1 last:pb-1"><span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Activity className="h-4 w-4"/></span><div className="min-w-0 flex-1"><p className="text-sm text-slate-800"><span className="font-semibold">{event.actor_name}</span> {event.summary}</p><p className="mt-1 text-xs text-slate-400">{new Date(event.created_at).toLocaleString()}</p></div></li>)}</ol>;
 
+const taskColumns = [
+  { status: 'todo', label: 'To do' },
+  { status: 'in_progress', label: 'In progress' },
+  { status: 'review', label: 'In review' },
+  { status: 'done', label: 'Completed' },
+] as const;
+
 export const AdminPage: React.FC = () => {
   const clerk = useClerk();
   const [queries, setQueries] = useState<ContactQuery[]>([]);
@@ -71,6 +80,11 @@ export const AdminPage: React.FC = () => {
   const [payForm, setPayForm] = useState({ employee_id: '', period: new Date().toISOString().slice(0, 7) + '-01', amount: '', status: 'draft' as PayrollRecord['status'], note: '' });
   const [noticeForm, setNoticeForm] = useState({ recipient_id: '', title: '', body: '' });
   const [memberSearch, setMemberSearch] = useState('');
+  const [leadPage, setLeadPage] = useState(1);
+  const [leadSort, setLeadSort] = useState<'newest' | 'oldest' | 'name'>('newest');
+  const [activitySearch, setActivitySearch] = useState('');
+  const [activityActor, setActivityActor] = useState('all');
+  const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
 
   const refreshTeam = async () => {
     const [nextRole, nextMembers, nextTasks, nextPayroll, nextLogs, nextNotifications, nextActivity] = await Promise.all([
@@ -177,6 +191,22 @@ export const AdminPage: React.FC = () => {
 
     return matchesSearch && matchesStatus;
   });
+  const sortedQueries = [...filteredQueries].sort((a, b) => leadSort === 'name' ? a.name.localeCompare(b.name) : leadSort === 'oldest' ? new Date(a.date).getTime() - new Date(b.date).getTime() : new Date(b.date).getTime() - new Date(a.date).getTime());
+  const leadPageCount = Math.max(1, Math.ceil(sortedQueries.length / 10));
+  const visibleQueries = sortedQueries.slice((Math.min(leadPage, leadPageCount) - 1) * 10, Math.min(leadPage, leadPageCount) * 10);
+  const activityActors = [...new Set(activity.map(event => event.actor_name))].sort();
+  const filteredActivity = activity.filter(event => (activityActor === 'all' || event.actor_name === activityActor) && `${event.actor_name} ${event.summary} ${event.event_type} ${event.entity_type}`.toLowerCase().includes(activitySearch.toLowerCase()));
+  const moveTask = async (task: TeamTask, status: TeamTask['status']) => {
+    if (task.status === status || teamBusy) return;
+    setTeamBusy(true); setTeamMessage('');
+    try {
+      await updateTask(task.id, { status, progress: status === 'done' ? 100 : status === 'todo' ? 0 : task.progress });
+      await refreshTeam();
+      setTeamMessage('Task status updated.');
+    } catch (error) {
+      setTeamMessage(error instanceof Error ? error.message : 'Could not update task status.');
+    } finally { setTeamBusy(false); }
+  };
 
   const workload = members.filter((member) => member.active && member.role === 'employee').map((member) => ({
     name: member.full_name,
@@ -235,7 +265,7 @@ export const AdminPage: React.FC = () => {
               ))}
             </section>
             {teamRole === 'owner' && <div className="mb-6 flex flex-col gap-2 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-slate-900">Owner control</p><p className="mt-1 text-sm text-slate-600">You keep owner access. Team admins can run daily work; change their access in the Team tab.</p></div><span className="w-fit rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">Full control</span></div>}
-            {tab === 'activity' && <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="mb-4 flex items-center justify-between"><div><h2 className="text-lg font-semibold text-slate-900">Live team activity</h2><p className="mt-1 text-sm text-slate-500">Actions are recorded as tasks and updates change.</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">Live</span></div><ActivityList events={activity}/></section>}
+            {tab === 'activity' && <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="mb-4"><h2 className="text-lg font-semibold text-slate-900">Team activity history</h2><p className="mt-1 text-sm text-slate-500">Search updates and filter by teammate.</p></div><div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"><label className="sr-only" htmlFor="activity-search">Search activity</label><input id="activity-search" type="search" value={activitySearch} onChange={event=>setActivitySearch(event.target.value)} placeholder="Search activity" className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"/><label className="sr-only" htmlFor="activity-actor">Filter by teammate</label><select id="activity-actor" value={activityActor} onChange={event=>setActivityActor(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="all">All teammates</option>{activityActors.map(actor=><option key={actor} value={actor}>{actor}</option>)}</select></div><ActivityList events={filteredActivity} emptyText={activity.length ? 'No activity matches these filters.' : 'Team actions will show here as work happens.'}/></section>}
             {tab === 'overview' && <section className="mb-6 grid gap-5 xl:grid-cols-[1.25fr_.75fr]">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-900">Team workload</h2><p className="mt-1 text-sm text-slate-500">Open assignments and logged hours by teammate.</p></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">Live data</span></div>
                 {workload.length ? <div className="mt-6 space-y-5">{workload.map(person=><div key={person.name}><div className="flex items-center justify-between gap-3 text-sm"><span className="font-medium text-slate-800">{person.name}</span><span className="text-slate-500">{person.openTasks} open · {person.hours.toFixed(1)} hrs</span></div><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="dashboard-chart-bar h-full rounded-full bg-blue-600" style={{width:`${person.openTasks ? Math.max(6, person.openTasks / maxOpenTasks * 100) : 0}%`}} /></div></div>)}</div> : <div className="mt-6 rounded-xl bg-slate-50 px-4 py-10 text-center"><p className="font-medium text-slate-700">No active teammates yet</p><p className="mt-1 text-sm text-slate-500">Team activity will appear here when people join and receive assignments.</p></div>}
@@ -258,9 +288,24 @@ export const AdminPage: React.FC = () => {
               </div>
               <div className="space-y-3"><label className="relative block"><Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400"/><input type="search" value={memberSearch} onChange={event=>setMemberSearch(event.target.value)} placeholder="Search name, email, team or role" aria-label="Search team members" className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500"/></label>{filteredMembers.map(member=><article key={member.user_id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{member.full_name}</h3><p className="mt-1 text-sm text-slate-500">{member.email}</p><p className="mt-2 text-xs text-slate-500">{[member.title,member.department].filter(Boolean).join(' · ')||'Role not set'}</p>{member.username&&<p className="mt-1 text-xs text-blue-700">/{member.role==='employee'?'employee':'admindashboard'}/{member.username}</p>}{!member.clerk_user_id&&member.invitation_status!=='pending'&&<button type="button" onClick={()=>{setInviteForm({email:member.email,username:member.username??'',full_name:member.full_name,title:member.title,department:member.department});setUsernameEdited(true);document.getElementById('team-invite-form')?.scrollIntoView({behavior:'smooth',block:'center'});}} className="mt-2 text-xs font-semibold text-blue-700 hover:text-blue-900">Prepare Clerk invite for this profile</button>}</div>{teamRole === 'owner' && member.role !== 'owner' ? <label className="text-xs font-medium text-slate-500">Access<select aria-label={`Access for ${member.full_name}`} value={member.role} disabled={teamBusy||!member.active} onChange={event=>void changeMemberRole(member.user_id,event.target.value as Exclude<TeamRole,'owner'>)} className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm capitalize text-slate-800 disabled:opacity-60"><option value="employee">Employee</option><option value="admin">Admin</option></select></label> : <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${member.role==='owner'?'bg-blue-50 text-blue-800':'bg-violet-50 text-violet-700'}`}>{member.role} · {member.invitation_status==='pending'?'invited':member.active?'active':'inactive'}</span>}</div><div className="mt-4 flex flex-wrap gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500"><span>{tasks.filter(t=>t.assignee_id===member.user_id&&t.status!=='done').length} open assignments</span><span>{(logs.filter(l=>l.employee_id===member.user_id).reduce((s,l)=>s+l.minutes,0)/60).toFixed(1)} hours logged</span><a href={`mailto:${member.email}`} className="ml-auto font-medium text-blue-700">Email teammate</a></div></article>)}{members.length===0&&<div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">No team members have joined yet. Invite someone to start assigning work.</div>}{members.length>0&&filteredMembers.length===0&&<div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No teammates match “{memberSearch}”.</div>}</div>
             </div>}
-            {tab === 'tasks' && <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
+            {tab === 'tasks' && <div className="grid gap-5">
               <form onSubmit={async e=>{e.preventDefault();setTeamBusy(true);try{await createTask({...taskForm,due_at:taskForm.due_at||null});let emailSent=false;try{emailSent=await sendTeamEmail(taskForm.assignee_id,`New task: ${taskForm.title}`,`${taskForm.description||'A new task has been assigned to you.'}${taskForm.due_at?`\nDue date: ${taskForm.due_at}`:''}\nOpen your workspace: ${window.location.origin}/employee`);}catch(emailError){console.error('Could not email task assignment:',emailError);}setTaskForm({title:'',description:'',assignee_id:'',priority:'normal',due_at:''});setTeamMessage(emailSent?'Task assigned; employee received an in-app alert and email.':'Task assigned; in-app alert is ready. Email requires verified Resend configuration.');await refreshTeam();}catch(err){setTeamMessage(err instanceof Error?err.message:'Could not assign task.');}finally{setTeamBusy(false);}}} className="h-fit rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><h2 className="text-lg font-semibold text-slate-900">Assign work</h2><input required placeholder="Task name" value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/><textarea placeholder="What needs to be done?" rows={4} value={taskForm.description} onChange={e=>setTaskForm({...taskForm,description:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/><select required value={taskForm.assignee_id} onChange={e=>setTaskForm({...taskForm,assignee_id:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"><option value="">Assign to</option>{members.filter(m=>m.active&&m.role==='employee').map(m=><option key={m.user_id} value={m.user_id}>{m.full_name}</option>)}</select><div className="mt-3 grid grid-cols-2 gap-3"><select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as TeamTask['priority']})} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"><option value="low">Low priority</option><option value="normal">Normal priority</option><option value="high">High priority</option><option value="urgent">Urgent</option></select><input type="date" value={taskForm.due_at} onChange={e=>setTaskForm({...taskForm,due_at:e.target.value})} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/></div><button disabled={teamBusy} className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">Assign task</button></form>
-              <div className="space-y-3">{tasks.map(task=><article key={task.id} className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex flex-wrap justify-between gap-2"><div><p className="text-xs font-medium uppercase tracking-wider text-blue-700">{members.find(m=>m.user_id===task.assignee_id)?.full_name||'Former member'}</p><h3 className="mt-1 font-semibold text-slate-900">{task.title}</h3></div><div className="flex items-center gap-2"><span className="text-xs capitalize text-slate-500">{task.priority}</span><select aria-label={`Status for ${task.title}`} disabled={teamBusy} value={task.status} onChange={async event=>{const status=event.target.value as TeamTask['status'];setTeamBusy(true);setTeamMessage('');try{await updateTask(task.id,{status,progress:status==='done'?100:status==='todo'?0:task.progress});await refreshTeam();setTeamMessage('Task status updated.');}catch(error){setTeamMessage(error instanceof Error?error.message:'Could not update task status.');}finally{setTeamBusy(false);}}} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs capitalize text-slate-700 disabled:opacity-60"><option value="todo">To do</option><option value="in_progress">In progress</option><option value="review">In review</option><option value="done">Completed</option></select></div></div>{task.description&&<p className="mt-2 text-sm text-slate-500">{task.description}</p>}<div className="mt-4 flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-50"><div className="h-full rounded-full bg-blue-500 transition-[width] duration-500" style={{width:`${task.progress}%`}}/></div><span className="text-xs text-slate-500">{task.progress}%</span>{task.due_at&&<span className="text-xs text-slate-500">Due {task.due_at}</span>}</div></article>)}{tasks.length===0&&<div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">No assignments yet.</div>}</div>
+              <div className="min-w-0 xl:col-span-2">
+                <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+                  {taskColumns.map(column => (
+                    <section key={column.status} aria-label={column.label} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const task = tasks.find(item => item.id === draggedTaskId); setDraggedTaskId(null); if (task) void moveTask(task, column.status); }} className="min-h-48 rounded-2xl border border-slate-200 bg-slate-100/70 p-3">
+                      <div className="mb-3 flex items-center justify-between px-1"><h2 className="text-sm font-semibold text-slate-800">{column.label}</h2><span className="text-xs tabular-nums text-slate-500">{tasks.filter(task => task.status === column.status).length}</span></div>
+                      <div className="space-y-3">{tasks.filter(task => task.status === column.status).map(task => <article key={task.id} draggable={!teamBusy} onDragStart={() => setDraggedTaskId(task.id)} onDragEnd={() => setDraggedTaskId(null)} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div className="flex items-start justify-between gap-2"><h3 className="font-semibold text-slate-900">{task.title}</h3><span className="shrink-0 text-xs capitalize text-slate-500">{task.priority}</span></div>
+                        {task.description && <p className="mt-2 line-clamp-3 text-sm text-slate-500">{task.description}</p>}
+                        <p className="mt-3 text-xs text-slate-500">{members.find(member => member.user_id === task.assignee_id)?.full_name || 'Former member'}{task.due_at ? ` · Due ${task.due_at}` : ''}</p>
+                        <div className="mt-3 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-blue-600" style={{ width: `${task.progress}%` }}/></div><span className="text-xs text-slate-500">{task.progress}%</span></div>
+                        <label className="mt-3 block text-xs text-slate-500">Move to<select aria-label={`Status for ${task.title}`} disabled={teamBusy} value={task.status} onChange={event => void moveTask(task, event.target.value as TeamTask['status'])} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800 disabled:opacity-60">{taskColumns.map(option => <option key={option.status} value={option.status}>{option.label}</option>)}</select></label>
+                      </article>)}{tasks.filter(task => task.status === column.status).length === 0 && <p className="px-1 py-8 text-center text-xs text-slate-400">No tasks</p>}</div>
+                    </section>
+                  ))}
+                </div>
+              </div>
             </div>}
             {tab === 'payroll' && <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
               <form onSubmit={async e=>{e.preventDefault();setTeamBusy(true);try{await createPayroll({...payForm,amount:Number(payForm.amount),currency:'INR'});setTeamMessage('Salary record saved. It is visible only to managers and that employee.');await refreshTeam();}catch(err){setTeamMessage(err instanceof Error?err.message:'Could not save payroll record.');}finally{setTeamBusy(false);}}} className="h-fit rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><h2 className="text-lg font-semibold text-slate-900">Add salary record</h2><select required value={payForm.employee_id} onChange={e=>setPayForm({...payForm,employee_id:e.target.value})} className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"><option value="">Select employee</option>{members.filter(m=>m.active&&m.role==='employee').map(m=><option key={m.user_id} value={m.user_id}>{m.full_name}</option>)}</select><label className="mt-3 block text-xs text-slate-500">Salary month<input required type="month" value={payForm.period.slice(0,7)} onChange={e=>setPayForm({...payForm,period:`${e.target.value}-01`})} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/></label><label className="mt-3 block text-xs text-slate-500">Amount (INR)<input required min="0" step="0.01" type="number" value={payForm.amount} onChange={e=>setPayForm({...payForm,amount:e.target.value})} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/></label><select value={payForm.status} onChange={e=>setPayForm({...payForm,status:e.target.value as PayrollRecord['status']})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"><option value="draft">Draft</option><option value="approved">Approved</option><option value="paid">Marked paid</option></select><textarea placeholder="Private note (optional)" value={payForm.note} onChange={e=>setPayForm({...payForm,note:e.target.value})} className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900"/><button className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">Save record</button><p className="mt-3 text-xs text-slate-500">Records only: this does not transfer money or file taxes.</p></form>
@@ -311,7 +356,7 @@ export const AdminPage: React.FC = () => {
               type="text"
               placeholder="Search by name, email, phone, message..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setLeadPage(1); }}
               className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -323,7 +368,7 @@ export const AdminPage: React.FC = () => {
             {['all', 'new', 'contacted', 'resolved'].map((st) => (
               <button
                 key={st}
-                onClick={() => setStatusFilter(st)}
+                onClick={() => { setStatusFilter(st); setLeadPage(1); }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-medium capitalize shrink-0 transition-all ${
                   statusFilter === st
                     ? 'bg-blue-600 text-white shadow-md'
@@ -340,72 +385,10 @@ export const AdminPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
           {/* Queries List */}
-          <div className="lg:col-span-7 space-y-3">
-            {filteredQueries.length === 0 ? (
-              <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500">
-                <MessageSquare className="w-12 h-12 mx-auto mb-3 text-slate-700" />
-                <h3 className="text-lg font-medium text-slate-900 mb-1">No Queries Found</h3>
-                <p className="text-xs">No customer inquiries match your current search or filter criteria.</p>
-              </div>
-            ) : (
-              filteredQueries.map((q) => {
-                const isSelected = selectedQuery?.id === q.id;
-                return (
-                  <div
-                    key={q.id}
-                    onClick={() => setSelectedQuery(q)}
-                    className={`cursor-pointer p-4 sm:p-5 rounded-2xl border transition-all duration-200 ${
-                      isSelected
-                        ? 'bg-slate-50/90 border-blue-500/80 shadow-lg shadow-blue-500/10'
-                        : 'bg-white border-slate-200 hover:border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="flex items-center space-x-2">
-                        <h4 className="font-semibold text-slate-900 text-base sm:text-lg">{q.name}</h4>
-                        {q.source && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 border border-slate-200 text-blue-700">
-                            {q.source}
-                          </span>
-                        )}
-                      </div>
-
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider ${
-                          q.status === 'new'
-                            ? 'bg-amber-50 border border-amber-200 text-amber-700'
-                            : q.status === 'contacted'
-                            ? 'bg-blue-500/10 border border-blue-500/30 text-blue-700'
-                            : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
-                        }`}
-                      >
-                        {q.status}
-                      </span>
-                    </div>
-
-                    <p className="text-xs font-medium text-slate-600 mb-2 line-clamp-1">
-                      <span className="text-slate-500 font-normal">Subject: </span>
-                      {q.subject}
-                    </p>
-
-                    <p className="text-xs text-slate-500 line-clamp-2 mb-3 leading-relaxed">
-                      "{q.message}"
-                    </p>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 pt-2 border-t border-slate-200">
-                      <div className="flex items-center space-x-4">
-                        <span className="flex items-center gap-1"><Mail className="w-3 h-3 text-slate-500" /> {q.email}</span>
-                        <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-slate-500" /> {q.phone}</span>
-                      </div>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />
-                        {new Date(q.date).toLocaleDateString()} {new Date(q.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })
-            )}
+          <div className="lg:col-span-7 min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3"><p className="text-sm text-slate-600">{filteredQueries.length} matching leads</p><label className="text-xs text-slate-500">Sort <select value={leadSort} onChange={event => { setLeadSort(event.target.value as typeof leadSort); setLeadPage(1); }} className="ml-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-800"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name</option></select></label></div>
+            {visibleQueries.length ? <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th scope="col" className="px-4 py-3">Contact</th><th scope="col" className="px-4 py-3">Subject</th><th scope="col" className="px-4 py-3">Status</th><th scope="col" className="px-4 py-3">Received</th></tr></thead><tbody className="divide-y divide-slate-100">{visibleQueries.map(query => <tr key={query.id} className={selectedQuery?.id === query.id ? 'bg-blue-50' : 'hover:bg-slate-50'}><td className="px-4 py-3"><button type="button" onClick={() => setSelectedQuery(query)} aria-label={`Open lead from ${query.name}`} className="text-left font-semibold text-slate-900 hover:text-blue-700">{query.name}</button><span className="block max-w-[180px] truncate text-xs text-slate-500">{query.email}</span></td><td className="max-w-[220px] truncate px-4 py-3 text-slate-700">{query.subject}</td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs font-medium capitalize ${query.status === 'new' ? 'bg-amber-50 text-amber-700' : query.status === 'contacted' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>{query.status}</span></td><td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{new Date(query.date).toLocaleDateString()}</td></tr>)}</tbody></table></div> : <p className="p-8 text-center text-sm text-slate-500">No leads match your search or filter.</p>}
+            {leadPageCount > 1 && <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-xs text-slate-600"><span>Page {Math.min(leadPage, leadPageCount)} of {leadPageCount}</span><div className="flex gap-1"><button type="button" aria-label="Previous page" disabled={leadPage <= 1} onClick={() => setLeadPage(page => page - 1)} className="rounded-lg border border-slate-200 p-1.5 disabled:opacity-40"><ChevronLeft className="h-4 w-4"/></button><button type="button" aria-label="Next page" disabled={leadPage >= leadPageCount} onClick={() => setLeadPage(page => page + 1)} className="rounded-lg border border-slate-200 p-1.5 disabled:opacity-40"><ChevronRight className="h-4 w-4"/></button></div></div>}
           </div>
 
           {/* Detailed Inspector Modal/Panel */}

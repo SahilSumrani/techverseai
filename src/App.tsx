@@ -61,6 +61,14 @@ export const App: React.FC = () => {
   ]);
 
   useEffect(() => {
+    const scrollToLocation = () => {
+      const hash = window.location.hash.slice(1);
+      if (!hash) { window.scrollTo(0, 0); return; }
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        const section = document.getElementById(decodeURIComponent(hash));
+        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    };
     const updateTitle = (path: string) => {
       if (path === '/prebuilt') {
         document.title = 'Prebuilt SaaS Delivery in 48–72 Hours | Techverse AI';
@@ -95,6 +103,7 @@ export const App: React.FC = () => {
       const newPath = window.location.pathname;
       setPathname(newPath);
       updateTitle(newPath);
+      scrollToLocation();
     };
 
     const handleClick = (e: MouseEvent) => {
@@ -107,13 +116,14 @@ export const App: React.FC = () => {
           window.history.pushState({}, '', href);
           setPathname(href);
           updateTitle(href);
-          window.scrollTo(0, 0);
+          scrollToLocation();
         }
       }
     };
 
     window.addEventListener('popstate', handlePopState);
     document.addEventListener('click', handleClick);
+    if (window.location.hash) scrollToLocation();
 
     return () => {
       window.removeEventListener('popstate', handlePopState);

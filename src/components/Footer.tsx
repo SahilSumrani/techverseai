@@ -1,4 +1,5 @@
 import React from 'react';
+import { RefractedText } from './refracted-text';
 import './Footer.css';
 
 const FooterLink: React.FC<{ href: string; children: React.ReactNode; external?: boolean }> = ({ href, children, external = false }) => (
@@ -85,11 +86,34 @@ export const Footer: React.FC = () => (
           </nav>
         </div>
 
-        <a href="/" aria-label="Techverse AI home" className="footer-wordmark mt-12 block w-[calc(100%+2.5rem)] -ml-5 sm:mt-14 sm:w-[calc(100%+4rem)] sm:-ml-8 lg:w-[calc(100%+5rem)] lg:-ml-10" style={{ aspectRatio: '1556 / 244' }}>
-          <svg aria-hidden="true" className="block h-full w-full overflow-visible" viewBox="0 0 1556 244" role="img" preserveAspectRatio="xMidYMid meet">
-            <text x="778" y="197" textAnchor="middle" textLength="1325" lengthAdjust="spacingAndGlyphs" fill="#fcfcfc" fillOpacity="0.22" fontFamily="Matter, Arial, sans-serif" fontSize="218" fontWeight="800" letterSpacing="-10">TECHVERSE</text>
-          </svg>
-        </a>
+        <div className="footer-refracted mt-12 text-center sm:mt-14">
+          <RefractedText
+            text="TECHVERSE"
+            theme="dark"
+            reveal
+            stagger={0.55}
+            liftDuration={1.75}
+            ease="power4.out"
+            beamFollowsLift={false}
+            animateBeam
+            openingDuration={6.9}
+            duration={13.2}
+            intensity={1.2}
+            dispersion={1}
+            colorIntensity={1}
+            beamPosition={0.5}
+            fixedBeam={false}
+            paused={false}
+            cursorMovesBeam={false}
+            fontSize="clamp(48px, 11vw, 180px)"
+            fontFamily="'ReactDrops Square Display', 'Arial Black', sans-serif"
+            fontWeight={900}
+            letterSpacing="normal"
+            extraBold={2.25}
+            fontHeight={80}
+            cornerRounding={1}
+          />
+        </div>
       </div>
     </footer>
   </>

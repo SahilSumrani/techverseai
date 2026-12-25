@@ -1,0 +1,25 @@
+.ticker-banner-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-banner-scroll 48s linear infinite;
+}
+
+.ticker-banner-track img {
+  display: block;
+  width: auto;
+  height: clamp(58px, 6vw, 82px);
+  max-width: none;
+}
+
+.ticker-banner:hover .ticker-banner-track,
+.ticker-banner:focus-within .ticker-banner-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-banner-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-banner-track { animation: none; }
+}

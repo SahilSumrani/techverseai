@@ -17,4 +17,11 @@
   pointer-events: none;
 }
 
-.footer-wordmark { line-height: 0; }
+.footer-refracted {
+  padding-block: clamp(8px, 2vw, 28px);
+  line-height: 0;
+}
+
+.footer-refracted .refracted-text {
+  transform: scaleY(1.5);
+}

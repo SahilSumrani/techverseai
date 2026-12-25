@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navbar } from './Navbar';
+import { TickerBanner } from './TickerBanner';
 import { Footer } from './Footer';
 import { FloatingActions } from './FloatingActions';
 import { FaqSection } from './FaqSection';
@@ -30,17 +31,7 @@ export const AboutPage: React.FC = () => {
         <img src="/common/object1.png" alt="Left Object" className="absolute top-20 left-2 w-14 sm:w-18 md:top-48 md:left-0 md:w-48 lg:top-48 lg:left-0 lg:w-64 float-animation pointer-events-none z-20" />
         <img src="/common/object2.png" alt="Right Object" className="absolute top-20 right-2 w-14 sm:w-18 md:top-20 md:right-0 md:w-48 lg:top-20 lg:right-0 lg:w-64 float-animation pointer-events-none z-20" />
 
-        {/* Marquee Banner */}
-        <div className="overflow-hidden w-full bg-black">
-          <div className="marquee inline-flex items-center">
-            <img src="/common/Developer.webp" alt="Moving String" width="1000" height="118" decoding="async" loading="lazy" className="h-16 sm:h-20 w-auto object-contain" />
-            <img src="/common/Developer.webp" alt="Moving String" width="1000" height="118" decoding="async" loading="lazy" className="h-16 sm:h-20 w-auto object-contain" />
-            <img src="/common/Developer.webp" alt="Moving String" width="1000" height="118" decoding="async" loading="lazy" className="h-16 sm:h-20 w-auto object-contain" />
-            <img src="/common/Developer.webp" alt="Moving String" width="1000" height="118" decoding="async" loading="lazy" className="h-16 sm:h-20 w-auto object-contain" />
-            <img src="/common/Developer.webp" alt="Moving String" width="1000" height="118" decoding="async" loading="lazy" className="h-16 sm:h-20 w-auto object-contain" />
-            <img src="/common/Developer.webp" alt="Moving String" width="1000" height="118" decoding="async" loading="lazy" className="h-16 sm:h-20 w-auto object-contain" />
-          </div>
-        </div>
+        <TickerBanner />
       </div>
 
       {/* Who We Are Section */}

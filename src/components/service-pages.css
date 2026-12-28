@@ -95,3 +95,5 @@
 .services-depth-art{transform:scale(1.25);transform-origin:center}
 .services-depth-hero::before{background:radial-gradient(ellipse 36% 50% at center,#fff 12%,#ffffffec 43%,#ffffffb0 65%,#ffffff00 100%)}
 @media(max-width:640px){.service-page-hero.services-depth-hero{min-height:340px}.services-depth-art{transform:scale(1.08)}.services-depth-hero::before{background:radial-gradient(ellipse 70% 62% at center,#fff 24%,#ffffffea 53%,#ffffff00 100%)}}
+/* Edge-to-edge service hero, without widening the service content below it. */
+.service-page-hero.services-depth-hero{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);border-bottom:0}

@@ -82,7 +82,7 @@ const projectMedia=(title:string):ServiceMedia=>{
 const conceptMedia=(file:string,alt:string):ServiceMedia=>({src:'/service-work/'+file+'.png',alt,kind:'concept'});
 const serviceMedia:Record<string,ServiceMedia>={
  'website-development-company-delhi':projectMedia('Dyu Solar'),
- 'mobile-app-development-company-delhi':conceptMedia('mobile-preview','StudySpace mobile education interface concept'),
+ 'mobile-app-development-company-delhi':{src:'/service-work/freshcart-concept.webp',alt:'FreshCart original grocery delivery app UI concept with storefront, fresh food listing, and cart checkout on two phones',kind:'concept'},
  'flutter-app-development-company-india':conceptMedia('mobile-preview','StudySpace mobile education interface concept'),
  'saas-development-company-india':projectMedia('RTOShield'),
  'shopify-development-company-delhi':projectMedia('CYCLEN'),
@@ -144,7 +144,7 @@ export function ServicePages({slug}:{slug:string}){
  const questions=service?[...service.faq,...(faq[slug]||[])]:[];
  const details=service?[...(extra[slug]||[]),...(final[slug]||[]),...(supplement[slug]||[])]:[];
  const links=service?(related[slug]||services.filter(x=>x.slug!==slug).slice(0,3).map(x=>['/'+x.slug+'/',display(x.kw)])):[];
- return <div className="service-page"><header id="top" className="w-full bg-cover bg-center relative" style={{backgroundImage:"url('/common/Bg2.webp')"}}><Navbar motionPreview/></header>
+ return <div className={'service-page'+(!service?' service-directory-page':'')}><header id="top" className="w-full bg-cover bg-center relative" style={{backgroundImage:"url('/common/Bg2.webp')"}}><Navbar motionPreview/></header>
  <main id="main-content" className="service-main">
  <nav className="service-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{service?<><a href="/services/">Services</a><span>/</span><span aria-current="page">{heading}</span></>:<span aria-current="page">Services</span>}</nav>
  {service?<section className="service-page-hero"><h1>{heading}</h1><p>{service.intro}</p><a className="service-primary" href="/contact">Get a project quote</a></section>:<section className="service-page-hero service-index-hero services-depth-hero"><div className="services-depth-art" aria-hidden="true"><DepthField images={['/customized/dyu-solar-showcase.webp','/customized/cyclen-showcase.webp','/customized/careerverse-ai-showcase.webp','/customized/university-updates-showcase.webp','/service-work/hatch.webp','/service-work/seetech.webp']} showText={false} height="100%" count={30} spread={20} imageSize={6.8} imageRadius={8} speed={5} entryBurst={55} entryDuration={2.5} scrollBoost={18} rotationSpeed={7} background="#ffffff" color="#111827"/></div><div className="services-depth-copy"><h1>{heading}</h1><a className="service-primary" href="/contact">Get a project quote</a></div></section>}

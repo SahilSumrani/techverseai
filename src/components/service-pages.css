@@ -97,3 +97,14 @@
 @media(max-width:640px){.service-page-hero.services-depth-hero{min-height:340px}.services-depth-art{transform:scale(1.08)}.services-depth-hero::before{background:radial-gradient(ellipse 70% 62% at center,#fff 24%,#ffffffea 53%,#ffffff00 100%)}}
 /* Edge-to-edge service hero, without widening the service content below it. */
 .service-page-hero.services-depth-hero{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);border-bottom:0}
+/* The directory-only image field flows behind the floating navigation. */
+.service-directory-page{position:relative}
+.service-directory-page>header#top{position:absolute;top:0;left:0;right:0;background-image:none!important;z-index:50}
+.service-directory-page .service-main{position:relative}
+.service-directory-page .service-breadcrumb{position:absolute;top:130px;left:clamp(20px,5vw,64px);z-index:2;margin:0;background:#ffffffde;border-radius:5px;padding:4px 7px}
+.service-directory-page .services-depth-hero{min-height:600px;padding:150px 0 48px}
+.service-visual:has(img[src$="freshcart-concept.webp"]){background:#ffd448;padding:0}
+.service-visual:has(img[src$="freshcart-concept.webp"]) img{object-fit:contain;filter:none}
+.service-visual:has(img[src$="freshcart-concept.webp"]) .service-visual-note{display:none}
+.development-bento .service-bento-card:nth-child(2) .service-visual:has(img[src$="freshcart-concept.webp"]){aspect-ratio:16/9}
+@media(max-width:767px){.service-directory-page .service-breadcrumb{top:91px}.service-directory-page .services-depth-hero{min-height:440px;padding:100px 0 24px}}

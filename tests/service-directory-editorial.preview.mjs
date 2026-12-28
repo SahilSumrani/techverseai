@@ -7,13 +7,13 @@ for(const [width,height] of [[1440,900],[390,844]]){
  assert.equal(await p.getByText('Related project work',{exact:true}).count(),0);
  assert.equal(await p.getByText('View portfolio',{exact:true}).count(),0);
  await p.screenshot({path:'preview-directory-editorial-'+width+'.png'});
- for(const [label,count] of [['Development',6],['AI & Automation',3],['Design & Growth',3],['Cost Guides',2],['All services',14]]){
+ for(const [label,count] of [['Development',6],['AI & Automation',3],['Design & Growth',3],['Pricing Guides',2],['All services',14]]){
   await p.getByRole('button',{name:label,exact:true}).click();
   assert.equal(await p.locator('.service-index-row').count(),count);
  }
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await p.getByRole('button',{name:'Design & Growth',exact:true}).click();
- await p.getByRole('link',{name:/Explore brand identity design services/i}).click();
+ await p.getByRole('link',{name:/Explore Branding & Visual Identity/i}).click();
  await p.locator('.service-brand-grid').waitFor();
  assert.equal(await p.locator('.service-brand-grid figure').count(),5);
  assert.equal(await p.locator('.service-work-grid').count(),0);

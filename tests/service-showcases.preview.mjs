@@ -34,5 +34,5 @@ await p.getByRole('button',{name:'Toggle Navigation Menu'}).click();assert.equal
 await p.getByRole('button',{name:'Toggle Navigation Menu'}).click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 await p.locator('.service-demo').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-service-chatbot-mobile.png'});
 await p.goto(base+'/brand-identity-design-services/',{waitUntil:'networkidle'});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await p.locator('.service-brand-grid').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-service-brand-mobile.png'});
-await p.goto(base+'/services/',{waitUntil:'networkidle'});await p.screenshot({path:'preview-service-directory-mobile.png'});assert.ok(await p.getByRole('link',{name:'Explore AI automation agency in India'}).count());
+await p.goto(base+'/services/',{waitUntil:'networkidle'});await p.screenshot({path:'preview-service-directory-mobile.png'});assert.ok(await p.getByRole('link',{name:'Explore Business Workflow Automation'}).count());
 await b.close();assert.deepEqual(errors,[]);console.log('PASS: 14 rendered service routes with shared header/footer, portfolio, motion and branding; working voice, mobile, workflow, search demos and mobile menu.');

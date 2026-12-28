@@ -28,7 +28,8 @@
     "thinking-orbs": "0.3.2",
     "typescript": "^5.6.3",
     "vite": "^6.4.5",
-    "voice-glow": "0.5.0"
+    "voice-glow": "0.5.0",
+    "voice-ring": "0.2.0"
   },
   "devDependencies": {
     "@types/node": "^25.9.2",

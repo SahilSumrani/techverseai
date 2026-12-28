@@ -28,6 +28,8 @@ const workByService:Record<string,{heading:string;projects:string[]}>={
  'seo-ai-search-optimization':{heading:'Website examples',projects:['Dyu Solar','Pratham Agenda News']}
 };
 const display=(text:string)=>text[0].toUpperCase()+text.slice(1);
+const serviceLabels:Record<string,string>={"website-development-company-delhi": "Website & Web App Development", "website-development-cost-delhi": "Website Project Pricing", "mobile-app-development-company-delhi": "Mobile App Development", "shopify-development-company-delhi": "Ecommerce & Shopify Development", "flutter-app-development-company-india": "Flutter Development", "ai-chatbot-development-company-india": "AI Chatbot Development", "saas-development-company-india": "Custom SaaS & MVP Development", "app-development-cost-india": "Mobile App Project Pricing", "ai-agent-development-company-india": "AI Agents & Voice Automation", "ai-automation-agency-india": "Business Workflow Automation", "ui-ux-design-services": "UI/UX Design", "seo-ai-search-optimization": "SEO & AI Search Optimization", "brand-identity-design-services": "Brand Identity Design"};
+const labelFor=(path:string,fallback:string)=>serviceLabels[path.replace(/^\/|\/$/g,'')]||display(fallback);
 const brandWorks=[
  {name:'Hatch',file:'hatch.webp',alt:'Hatch purple, coral and pink brand identity board with geometric forms',kind:'Identity system',w:1400,h:1050},
  {name:'Seetech',file:'seetech.webp',alt:'Seetech mint green and black brand presentation with advertising and interfaces',kind:'Brand applications',w:1400,h:1050},
@@ -98,28 +100,29 @@ function ServiceIllustration({type}:{type:NonNullable<DirectoryItem['art']>}){
 }
 function BentoCard({item}:{item:DirectoryItem}){
  const service=services.find(s=>s.slug===item.slug);
- return <a className={'service-index-row service-bento-card'+(item.art?' has-art':'')} href={'/'+item.slug+'/'} aria-label={'Explore '+(service?.kw||item.label)}>
+ return <a className={'service-index-row service-bento-card'+(item.art?' has-art':'')} href={'/'+item.slug+'/'} aria-label={'Explore '+item.label}>
  {item.art&&<ServiceIllustration type={item.art}/>}<div><h4>{item.label}</h4><p>{item.copy}</p>{item.points.length>0&&<ul>{item.points.map(point=><li key={point}>{point}</li>)}</ul>}</div>
  </a>
 }
 function CompactService({slug,label}:{slug:string;label:string}){
  const service=services.find(s=>s.slug===slug);
- return <a className="service-index-row service-bento-extra" href={slug==='prebuilt'?'/prebuilt':'/'+slug+'/'} aria-label={'Explore '+(service?.kw||label)}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true"/></a>
+ return <a className="service-index-row service-bento-extra" href={slug==='prebuilt'?'/prebuilt':'/'+slug+'/'} aria-label={'Explore '+label}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true"/></a>
 }
 function ServiceDirectory(){
  const [active,setActive]=useState('all');
- const options=[{id:'all',label:'All services'},{id:'development',label:'Development'},{id:'ai',label:'AI & Automation'},{id:'design',label:'Design & Growth'},{id:'cost',label:'Cost Guides'}];
+ const options=[{id:'all',label:'All services'},{id:'development',label:'Development'},{id:'ai',label:'AI & Automation'},{id:'design',label:'Design & Growth'},{id:'cost',label:'Pricing Guides'}];
  const visible=(id:string)=>active==='all'||active===id;
  return <section className="service-directory service-bento-index" aria-label="Explore our services">
  <div className="service-index-tabs bento-tabs" role="group" aria-label="Filter services">{options.map(g=><button type="button" key={g.id} aria-pressed={active===g.id} onClick={()=>setActive(g.id)}>{g.label}</button>)}</div>
  {visible('development')&&<section className="service-bento-section"><div className="bento-heading"><h2 id="service-index-heading">Development</h2><p>Build websites, apps and software products around the way your business works.</p></div><div className="service-bento-grid development-bento">{development.map(item=><BentoCard key={item.slug} item={item}/>)}</div><div className="bento-extra-links"><CompactService slug="flutter-app-development-company-india" label="Flutter development"/><CompactService slug="prebuilt" label="Prebuilt SaaS"/></div></section>}
  {visible('ai')&&<section className="service-bento-section"><div className="bento-heading"><h2>AI & Automation</h2><p>Intelligent interfaces and connected workflows for everyday business tasks.</p></div><div className="service-bento-grid three-bento">{ai.map(item=><BentoCard key={item.slug} item={item}/>)}</div></section>}
  {visible('design')&&<section className="service-bento-section"><div className="bento-heading"><h2>Design & Growth</h2><p>Make your brand and digital products easier to recognize, use and discover.</p></div><div className="service-bento-grid three-bento">{design.map(item=><BentoCard key={item.slug} item={item}/>)}</div></section>}
- {visible('cost')&&<section className="service-bento-section bento-cost"><div className="bento-heading"><h2>Cost Guides</h2><p>Understand scope and plan your development budget.</p></div><div className="bento-extra-links"><CompactService slug="website-development-cost-delhi" label="Website development cost"/><CompactService slug="app-development-cost-india" label="App development cost"/></div></section>}
+ {visible('cost')&&<section className="service-bento-section bento-cost"><div className="bento-heading"><h2>Pricing Guides</h2><p>Understand scope and plan your development budget.</p></div><div className="bento-extra-links"><CompactService slug="website-development-cost-delhi" label="Website project pricing"/><CompactService slug="app-development-cost-india" label="Mobile app project pricing"/></div></section>}
  </section>
 }
 function Demo({slug}:{slug:string}){
- if(slug==='ai-chatbot-development-company-india'||slug==='ai-agent-development-company-india') return <VoiceAssistantDemo/>;
+ if(slug==='ai-agent-development-company-india')return <VoiceAssistantDemo voiceMode/>;
+ if(slug==='ai-chatbot-development-company-india')return <VoiceAssistantDemo/>;
  if(slug==='mobile-app-development-company-delhi'||slug==='flutter-app-development-company-india'||slug==='app-development-cost-india')return <MobileConcept/>;
  if(slug==='ai-automation-agency-india'||slug==='saas-development-company-india')return <WorkflowConcept/>;
  if(slug==='seo-ai-search-optimization')return <SearchConcept/>;
@@ -127,7 +130,7 @@ function Demo({slug}:{slug:string}){
 }
 export function ServicePages({slug}:{slug:string}){
  const service=services.find(x=>x.slug===slug);
- const heading=service?display(service.kw):'Web, App and AI Development Services';
+ const heading=service?labelFor(service.slug,service.kw):'Web, App and AI Development Services';
  const questions=service?[...service.faq,...(faq[slug]||[])]:[];
  const details=service?[...(extra[slug]||[]),...(final[slug]||[]),...(supplement[slug]||[])]:[];
  const links=service?(related[slug]||services.filter(x=>x.slug!==slug).slice(0,3).map(x=>['/'+x.slug+'/',display(x.kw)])):[];
@@ -141,7 +144,7 @@ export function ServicePages({slug}:{slug:string}){
  {slug!=='brand-identity-design-services'&&<WorkGallery slug={slug}/>}
  {details.length>0&&<section className="service-more"><h2>Planning your project</h2>{details.map(([h,p])=><details key={h}><summary>{h}</summary><p>{p}</p></details>)}</section>}
  <section className="service-faq"><h2>Frequently asked questions</h2>{questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
- <section className="service-related"><h2>Related services</h2><div>{links.map(([href,label])=><a key={href} href={href}>{display(label)}</a>)}<a href="/services/">Browse all services</a></div></section>
+ <section className="service-related"><h2>Related services</h2><div>{links.map(([href,label])=><a key={href} href={href}>{labelFor(href,label)}</a>)}<a href="/services/">Browse all services</a></div></section>
  </>:<ServiceDirectory/>}
  <section className="service-end"><div><h2>Have a project in mind?</h2><p>Let's discuss what you want to build.</p></div><a className="service-primary" href="/contact">Get in touch</a></section>
  </main><Footer/></div>

@@ -36,7 +36,7 @@ assert.equal(await p.locator('#services h3 a').count(),11);
 const links=await p.locator('#services h3 a').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
 for(const href of links)assert.ok(routes.includes(href),href);
 await p.locator('#services h3 a').filter({hasText:'Business Workflow Automation'}).click();
-await p.getByRole('heading',{name:'AI automation agency in India',exact:true}).waitFor();
+await p.getByRole('heading',{name:'Business Workflow Automation',exact:true}).waitFor();
 assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),origin+'/ai-automation-agency-india/');
 assert.match(await p.title(),/AI Automation Agency in India/);
 await p.screenshot({path:'preview-seo-service-desktop.png',fullPage:true});

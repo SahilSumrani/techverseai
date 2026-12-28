@@ -12,7 +12,8 @@ export const PortfolioSection: React.FC<{ standalone?: boolean }> = ({ standalon
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const totals = [portfolioProjects.length, portfolioProjects.filter(p => p.category === "websites").length, portfolioProjects.filter(p => p.category === "applications").length];
-  const items = portfolioProjects.filter(p => filter === 'all' || p.category === filter);
+  const visibleProjects = standalone ? portfolioProjects : portfolioProjects.filter(p => p.title !== 'RTOShield');
+  const items = visibleProjects.filter(p => filter === 'all' || p.category === filter);
 
   useEffect(() => {
     if (selected && dialog.current && !dialog.current.open) dialog.current.showModal();

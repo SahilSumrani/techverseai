@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {chromium} from 'playwright';
+const base='http://127.0.0.1:4187';
+const origin='https://www.techverseai.in';
+const sitemap=await fs.readFile('dist/sitemap.xml','utf8');
+const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+assert.equal(urls.length,24);assert.equal(new Set(urls).size,24);
+const routes=urls.map(u=>u.slice(origin.length));
+const b=await chromium.launch({channel:'chrome',headless:true});
+const p=await b.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+let count=0;
+for(const route of routes){
+ const response=await p.request.get(base+route,{maxRedirects:0});
+ assert.equal(response.status(),200,route);
+ const html=await response.text();
+ assert.ok(html.includes('<link rel="canonical" href="'+origin+route+'">'),route+' canonical');
+ assert.match(html,/<meta name="description" content="[^"]+"/,route);
+ assert.ok(!html.includes('TODO:'),route+' contains editorial notes');
+ assert.match(html,/<h1[\s>]/,route);
+ if(route.endsWith('/')&&route!=='/'){
+  const redir=await p.request.get(base+route.slice(0,-1)+'?test=1',{maxRedirects:0});
+  assert.equal(redir.status(),308,route+' redirect');
+  assert.equal(redir.headers().location,route+'?test=1');
+ }
+ count++;
+}
+const raw=await (await p.request.get(base+'/')).text();
+assert.match(raw,/End-to-End Services/);
+assert.match(raw,/Selected Project Work/);
+assert.match(raw,/Frequently asked questions/);
+const robot=await (await p.request.get(base+'/robots.txt')).text();assert.match(robot,/OAI-SearchBot/);assert.match(robot,/Claude-SearchBot/);
+await p.goto(base+'/',{waitUntil:'domcontentloaded'});
+await p.locator('#services h3 a').first().waitFor();
+assert.equal(await p.locator('#services h3 a').count(),11);
+const links=await p.locator('#services h3 a').evaluateAll(els=>els.map(x=>x.getAttribute('href')));
+for(const href of links)assert.ok(routes.includes(href),href);
+await p.locator('#services h3 a').filter({hasText:'Business Workflow Automation'}).click();
+await p.getByRole('heading',{name:'AI automation agency in India',exact:true}).waitFor();
+assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),origin+'/ai-automation-agency-india/');
+assert.match(await p.title(),/AI Automation Agency in India/);
+await p.screenshot({path:'preview-seo-service-desktop.png',fullPage:true});
+await p.getByRole('link',{name:'Get a project quote',exact:true}).first().click();
+await p.getByRole('heading',{name:"Let's talk.",exact:true}).waitFor();
+assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),origin+'/contact');
+await p.goto(base+'/services/',{waitUntil:'domcontentloaded'});
+await p.screenshot({path:'preview-seo-directory-desktop.png'});
+await p.setViewportSize({width:390,height:844});
+await p.goto(base+'/ai-agent-development-company-india/',{waitUntil:'domcontentloaded'});
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+await p.screenshot({path:'preview-seo-service-mobile.png'});
+await p.goto(base+'/',{waitUntil:'domcontentloaded'});
+await p.locator('#services h3 a').first().waitFor();
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+await p.locator('#services').scrollIntoViewIfNeeded();
+await p.screenshot({path:'preview-seo-home-services-mobile.png'});
+await b.close();
+console.log('PASS: '+count+' indexable canonical pages, service redirects, visible links, prerendered home, search bots and desktop/mobile journeys.');

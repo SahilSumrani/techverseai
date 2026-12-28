@@ -24,7 +24,7 @@ const AdminPage = lazy(() => import('./components/AdminPage').then(m => ({ defau
 const AdminClerkGate = lazy(() => import('./components/AdminClerkGate').then(m => ({ default: m.AdminClerkGate })));
 const EmployeePortal = lazy(() => import('./components/EmployeePortal').then(m => ({ default: m.EmployeePortal })));
 
-const HomePage: React.FC = () => (
+export const HomePage: React.FC = () => (
   <div className="relative">
     <header id="top" className="w-full bg-cover bg-center relative" style={{ backgroundImage: "url('/common/Bg2.webp')" }}>
       <Navbar motionPreview />
@@ -45,19 +45,8 @@ const HomePage: React.FC = () => (
 );
 
 export const App: React.FC = () => {
-  const [pathname, setPathname] = useState<string>(() => window.location.pathname);
-  const prerenderedPaths = new Set([
-    '/services/',
-    '/website-development-company-delhi/',
-    '/website-development-cost-delhi/',
-    '/mobile-app-development-company-delhi/',
-    '/shopify-development-company-delhi/',
-    '/flutter-app-development-company-india/',
-    '/ai-chatbot-development-company-india/',
-    '/saas-development-company-india/',
-    '/app-development-cost-india/',
-    '/book-a-call'
-  ]);
+  const [pathname, setPathname] = useState<string>(() => window.location.pathname.replace(/\/$/, '') || '/');
+  const prerenderedPaths = new Set(["/services/", "/website-development-company-delhi/", "/website-development-cost-delhi/", "/mobile-app-development-company-delhi/", "/shopify-development-company-delhi/", "/flutter-app-development-company-india/", "/ai-chatbot-development-company-india/", "/saas-development-company-india/", "/app-development-cost-india/", "/ai-agent-development-company-india/", "/ai-automation-agency-india/", "/ui-ux-design-services/", "/seo-ai-search-optimization/", "/brand-identity-design-services/", "/services", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india", "/ai-agent-development-company-india", "/ai-automation-agency-india", "/ui-ux-design-services", "/seo-ai-search-optimization", "/brand-identity-design-services", "/", "/prebuilt", "/portfolio", "/customized", "/about-us", "/contact", "/book-a-call", "/terms", "/privacy", "/refund"]);
 
   useEffect(() => {
     const scrollToLocation = () => {
@@ -92,7 +81,7 @@ export const App: React.FC = () => {
       } else if (/^\/employee(?:\/[^/]+)?\/?$/.test(path)) {
         document.title = 'Team Workspace | TechVerse AI';
       } else if (path === '/') {
-        document.title = 'Web & App Development Agency in Delhi | Techverse AI';
+        document.title = 'Web Development & AI Automation Agency in Delhi | Techverse AI';
       } else {
         document.title = 'AI Consulting & Development Company in Delhi | Techverse AI';
       }
@@ -101,7 +90,7 @@ export const App: React.FC = () => {
     updateTitle(pathname);
 
     const handlePopState = () => {
-      const newPath = window.location.pathname;
+      const newPath = window.location.pathname.replace(/\/$/, '') || '/';
       setPathname(newPath);
       updateTitle(newPath);
       scrollToLocation();
@@ -112,7 +101,9 @@ export const App: React.FC = () => {
       if (target) {
         const href = target.getAttribute('href');
         if (href && href.startsWith('/') && !href.startsWith('//')) {
-          if (prerenderedPaths.has(href)) return;
+          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || target.getAttribute("target") === "_blank" || target.hasAttribute("download")) return;
+          const url = new URL(href, window.location.origin);
+          if (prerenderedPaths.has(url.pathname)) return;
           e.preventDefault();
           window.history.pushState({}, '', href);
           setPathname(href);
@@ -146,9 +137,7 @@ export const App: React.FC = () => {
     if (pathname === '/contact') return <ContactPage />;
     if (pathname === '/book-a-call') return <BookACallPage />;
     if (pathname === '/about-us') return <AboutPage />;
-    // Service landing URLs remain crawlable for search engines, but are not
-    // exposed as separate pages to visitors. Their useful content is on home.
-    if (pathname === '/services/' || pathname.match(/^\/(website-development-company-delhi|website-development-cost-delhi|mobile-app-development-company-delhi|shopify-development-company-delhi|flutter-app-development-company-india|ai-chatbot-development-company-india|saas-development-company-india|app-development-cost-india)\/?$/)) return <HomePage />;
+    // Service documents are independently prerendered and navigated to natively.
 
     return <HomePage />;
   };

@@ -23,7 +23,7 @@ export const Footer: React.FC = () => (
           </div>
         </div>
         <FooterColumn title="Explore">
-          <li><FooterLink href="/#services">Services</FooterLink></li>
+          <li><FooterLink href="/services/">Services</FooterLink></li>
           <li><FooterLink href="/portfolio">Portfolio</FooterLink></li>
           <li><FooterLink href="/about-us">About us</FooterLink></li>
           <li><FooterLink href="/contact">Contact us</FooterLink></li>

@@ -15,7 +15,14 @@ function canonicalRedirect(req: import("node:http").IncomingMessage, res: import
   }
   const requestUrl = req.url || "/";
   const path = requestUrl.split("?")[0];
-  if (["/prebuilt", "/customized", "/portfolio", "/contact", "/terms", "/about-us", "/privacy", "/refund", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india"].includes(path)) {
+  const servicePaths = ["/services", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india", "/ai-agent-development-company-india", "/ai-automation-agency-india", "/ui-ux-design-services", "/seo-ai-search-optimization", "/brand-identity-design-services"];
+  if (servicePaths.includes(path)) {
+    res.statusCode = 308;
+    res.setHeader("Location", path + "/" + requestUrl.slice(path.length));
+    res.end();
+    return;
+  }
+  if (["/prebuilt", "/customized", "/portfolio", "/contact", "/book-a-call", "/terms", "/about-us", "/privacy", "/refund"].includes(path)) {
     req.url = `${path}/${requestUrl.slice(path.length)}`;
   }
   next();

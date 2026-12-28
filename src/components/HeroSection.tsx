@@ -97,7 +97,7 @@ export const HeroSection: React.FC = () => {
 
             {/* Supporting Subtitle */}
             <p className="text-sm sm:text-lg text-gray-600 font-normal leading-relaxed max-w-xl mb-7 px-1 sm:px-0">
-              Techverse AI builds custom websites, mobile apps, ecommerce, SaaS and AI software for businesses in Delhi NCR and across India.
+              Techverse AI builds custom websites, mobile apps, ecommerce, SaaS and AI automation for businesses in Delhi NCR and across India.
             </p>
 
             {/* Call to Actions */}
@@ -139,7 +139,7 @@ export const HeroSection: React.FC = () => {
                     ) : (
                       <img
                         src={tile.src}
-                        alt={`Showcase Mobile ${idx}`}
+                        alt="" aria-hidden="true"
                         width="300"
                         height="300"
                         loading="lazy"
@@ -165,7 +165,7 @@ export const HeroSection: React.FC = () => {
                     ) : (
                       <img
                         src={tile.src}
-                        alt={`Showcase Mobile ${idx}`}
+                        alt="" aria-hidden="true"
                         width="300"
                         height="300"
                         loading="lazy"
@@ -196,7 +196,7 @@ export const HeroSection: React.FC = () => {
                     ) : (
                       <img
                         src={tile.src}
-                        alt={`Superside Hero Item ${idx}`}
+                        alt="" aria-hidden="true"
                         width="300"
                         height="300"
                         loading="lazy"
@@ -220,7 +220,7 @@ export const HeroSection: React.FC = () => {
                     ) : (
                       <img
                         src={tile.src}
-                        alt={`Superside Hero Item ${idx}`}
+                        alt="" aria-hidden="true"
                         width="300"
                         height="300"
                         loading="lazy"
@@ -244,7 +244,7 @@ export const HeroSection: React.FC = () => {
                     ) : (
                       <img
                         src={tile.src}
-                        alt={`Superside Hero Item ${idx}`}
+                        alt="" aria-hidden="true"
                         width="300"
                         height="300"
                         loading="lazy"

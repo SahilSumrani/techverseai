@@ -3,6 +3,7 @@ import React from 'react';
 interface PrimaryService {
   title: string;
   description: string;
+  href: string;
   svgIcon: string;
   glowGradient: string;
 }
@@ -10,29 +11,30 @@ interface PrimaryService {
 interface SecondaryService {
   title: string;
   description: string;
+  href: string;
 }
 
 const primaryServices: PrimaryService[] = [
   {
-    title: 'Custom Websites & Web Apps',
+    title: 'Custom Websites & Web Apps', href: '/website-development-company-delhi/',
     description: 'Custom websites and web applications planned around your business requirements.',
     svgIcon: '/home/strategy.svg',
     glowGradient: 'from-emerald-200/70 via-teal-200/50 to-transparent'
   },
   {
-    title: 'Mobile App Development',
+    title: 'Mobile App Development', href: '/mobile-app-development-company-delhi/',
     description: 'Mobile app development for Android, iOS and Flutter projects.',
     svgIcon: '/home/app-development.svg',
     glowGradient: 'from-pink-200/70 via-rose-200/50 to-transparent'
   },
   {
-    title: 'E-commerce & Shopify',
+    title: 'E-commerce & Shopify', href: '/shopify-development-company-delhi/',
     description: 'E-commerce website and Shopify development scoped to your store needs.',
     svgIcon: '/home/product-design.svg',
     glowGradient: 'from-yellow-200/70 via-amber-200/50 to-transparent'
   },
   {
-    title: 'Prebuilt SaaS',
+    title: 'Prebuilt SaaS', href: '/prebuilt',
     description: 'Ready SaaS apps and websites, customised with your brand and content for the stated 48–72 hour delivery.',
     svgIcon: '/home/backend.svg',
     glowGradient: 'from-blue-200/70 via-indigo-200/50 to-transparent'
@@ -40,13 +42,13 @@ const primaryServices: PrimaryService[] = [
 ];
 
 const secondaryServices: SecondaryService[] = [
-  { title: 'AI Agents & Voice Automation', description: 'Intelligent calling agents, customer support assistants and appointment-booking workflows tailored to your business.' },
-  { title: 'Business Workflow Automation', description: 'Automate repetitive tasks and connect your CRM, internal tools and business processes through practical integrations.' },
-  { title: 'Custom SaaS & MVP Development', description: 'Build your product from idea to launch with custom SaaS platforms, dashboards and scalable MVPs.' },
-  { title: 'UI/UX Design', description: 'User research, wireframes, design systems and polished interfaces for web and mobile products.' },
-  { title: 'SEO & AI Search Optimization', description: 'Technical SEO, useful content and answer-focused optimization to improve discoverability across search and AI platforms.' },
-  { title: 'AI Software & Chatbots', description: 'AI software and AI chatbot development, with project capabilities confirmed during scoping.' },
-  { title: 'Branding', description: 'Brand identity work for businesses and digital products.' }
+  { title: 'AI Agents & Voice Automation', href: '/ai-agent-development-company-india/', description: 'Intelligent calling agents, customer support assistants and appointment-booking workflows tailored to your business.' },
+  { title: 'Business Workflow Automation', href: '/ai-automation-agency-india/', description: 'Automate repetitive tasks and connect your CRM, internal tools and business processes through practical integrations.' },
+  { title: 'Custom SaaS & MVP Development', href: '/saas-development-company-india/', description: 'Build your product from idea to launch with custom SaaS platforms, dashboards and scalable MVPs.' },
+  { title: 'UI/UX Design', href: '/ui-ux-design-services/', description: 'User research, wireframes, design systems and polished interfaces for web and mobile products.' },
+  { title: 'SEO & AI Search Optimization', href: '/seo-ai-search-optimization/', description: 'Technical SEO, useful content and answer-focused optimization to improve discoverability across search and AI platforms.' },
+  { title: 'AI Software & Chatbots', href: '/ai-chatbot-development-company-india/', description: 'AI software and AI chatbot development, with project capabilities confirmed during scoping.' },
+  { title: 'Branding', href: '/brand-identity-design-services/', description: 'Brand identity work for businesses and digital products.' }
 ];
 
 export const ServicesGridSection: React.FC = () => {
@@ -72,13 +74,13 @@ export const ServicesGridSection: React.FC = () => {
                   <div className="bg-white rounded-full w-12 h-12 flex items-center justify-center shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.08)] relative z-10">
                     <img
                       src={card.svgIcon}
-                      alt={card.title}
+                      alt="" aria-hidden="true" width="24" height="24"
                       className="w-6 h-6 object-contain"
                     />
                   </div>
                   <div className="flex flex-col gap-2 relative z-10">
                     <h3 className="text-[22px] font-semibold leading-[1.2] text-black">
-                      {card.title}
+                      <a href={card.href} className="hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">{card.title}</a>
                     </h3>
                     <p className="text-[14px] leading-[1.4] text-[#353535]">
                       {card.description}
@@ -93,7 +95,7 @@ export const ServicesGridSection: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
               {secondaryServices.map((card, idx) => (
                 <div key={card.title} className={`service-card bg-white border-2 border-white rounded-[16px] px-6 sm:px-8 py-7 flex flex-col gap-2 ${idx < 2 || idx >= 5 ? "lg:col-span-3" : "lg:col-span-2"}`}>
-                  <h3 className="text-[20px] font-semibold leading-[1.2] text-black">{card.title}</h3>
+                  <h3 className="text-[20px] font-semibold leading-[1.2] text-black"><a href={card.href} className="hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">{card.title}</a></h3>
                   <p className="text-[14px] leading-[1.4] text-[#353535]">{card.description}</p>
                 </div>
               ))}
@@ -101,6 +103,7 @@ export const ServicesGridSection: React.FC = () => {
 
           </div>
 
+          <a href="/services/" className="text-sm font-medium text-blue-700 underline underline-offset-4">Explore all development services</a>
           {/* CTA button matching Lume black pill style */}
           <a
             href="/contact"

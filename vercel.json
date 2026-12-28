@@ -1,97 +1,299 @@
 {
   "redirects": [
-    { "source": "/services", "destination": "/#services", "permanent": true },
-    { "source": "/website-development-company-delhi", "destination": "/#services", "permanent": true },
-    { "source": "/website-development-cost-delhi", "destination": "/#services", "permanent": true },
-    { "source": "/mobile-app-development-company-delhi", "destination": "/#services", "permanent": true },
-    { "source": "/shopify-development-company-delhi", "destination": "/#services", "permanent": true },
-    { "source": "/flutter-app-development-company-india", "destination": "/#services", "permanent": true },
-    { "source": "/ai-chatbot-development-company-india", "destination": "/#services", "permanent": true },
-    { "source": "/saas-development-company-india", "destination": "/#services", "permanent": true },
-    { "source": "/app-development-cost-india", "destination": "/#services", "permanent": true },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "www.techverseai.tech" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.techverseai.tech"
+        }
+      ],
       "destination": "https://www.techverseai.in/",
       "statusCode": 301
     },
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "techverseai.tech" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "techverseai.tech"
+        }
+      ],
       "destination": "https://www.techverseai.in/",
       "statusCode": 301
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "header", "key": "x-forwarded-proto", "value": "http" }],
+      "has": [
+        {
+          "type": "header",
+          "key": "x-forwarded-proto",
+          "value": "http"
+        }
+      ],
       "destination": "https://www.techverseai.in/:path*",
       "statusCode": 301
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.techverseai.tech" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.techverseai.tech"
+        }
+      ],
       "destination": "https://www.techverseai.in/:path*",
       "statusCode": 301
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "techverseai.tech" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "techverseai.tech"
+        }
+      ],
       "destination": "https://www.techverseai.in/:path*",
       "statusCode": 301
     },
     {
       "source": "/:path((?!openai-business-profile-99077f9337f8dc76279ac16006ee79d0ae22b21260841083d38a17b4cece80b0\\.html$).*)",
-      "has": [{ "type": "host", "value": "techverseai\\.in" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "techverseai\\.in"
+        }
+      ],
       "destination": "https://www.techverseai.in/:path*",
       "statusCode": 301
+    },
+    {
+      "source": "/services",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/website-development-company-delhi",
+      "destination": "/website-development-company-delhi/",
+      "permanent": true
+    },
+    {
+      "source": "/website-development-cost-delhi",
+      "destination": "/website-development-cost-delhi/",
+      "permanent": true
+    },
+    {
+      "source": "/mobile-app-development-company-delhi",
+      "destination": "/mobile-app-development-company-delhi/",
+      "permanent": true
+    },
+    {
+      "source": "/shopify-development-company-delhi",
+      "destination": "/shopify-development-company-delhi/",
+      "permanent": true
+    },
+    {
+      "source": "/flutter-app-development-company-india",
+      "destination": "/flutter-app-development-company-india/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-chatbot-development-company-india",
+      "destination": "/ai-chatbot-development-company-india/",
+      "permanent": true
+    },
+    {
+      "source": "/saas-development-company-india",
+      "destination": "/saas-development-company-india/",
+      "permanent": true
+    },
+    {
+      "source": "/app-development-cost-india",
+      "destination": "/app-development-cost-india/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-agent-development-company-india",
+      "destination": "/ai-agent-development-company-india/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-automation-agency-india",
+      "destination": "/ai-automation-agency-india/",
+      "permanent": true
+    },
+    {
+      "source": "/ui-ux-design-services",
+      "destination": "/ui-ux-design-services/",
+      "permanent": true
+    },
+    {
+      "source": "/seo-ai-search-optimization",
+      "destination": "/seo-ai-search-optimization/",
+      "permanent": true
+    },
+    {
+      "source": "/brand-identity-design-services",
+      "destination": "/brand-identity-design-services/",
+      "permanent": true
     }
   ],
   "headers": [
     {
       "source": "/",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/index.html",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/admin",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
     },
     {
       "source": "/employee",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/prebuilt", "destination": "/prebuilt/index.html" },
-    { "source": "/customized", "destination": "/customized/index.html" },
-    { "source": "/portfolio", "destination": "/portfolio/index.html" },
-    { "source": "/contact", "destination": "/contact/index.html" },
-    { "source": "/book-a-call", "destination": "/book-a-call/index.html" },
-    { "source": "/terms", "destination": "/terms/index.html" },
-    { "source": "/about-us", "destination": "/about-us/index.html" },
-    { "source": "/privacy", "destination": "/privacy/index.html" },
-    { "source": "/refund", "destination": "/refund/index.html" },
+    {
+      "source": "/prebuilt",
+      "destination": "/prebuilt/index.html"
+    },
+    {
+      "source": "/customized",
+      "destination": "/customized/index.html"
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/portfolio/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/book-a-call",
+      "destination": "/book-a-call/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
+      "source": "/about-us",
+      "destination": "/about-us/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/refund",
+      "destination": "/refund/index.html"
+    },
+    {
+      "source": "/services/",
+      "destination": "/services/index.html"
+    },
+    {
+      "source": "/website-development-company-delhi/",
+      "destination": "/website-development-company-delhi/index.html"
+    },
+    {
+      "source": "/website-development-cost-delhi/",
+      "destination": "/website-development-cost-delhi/index.html"
+    },
+    {
+      "source": "/mobile-app-development-company-delhi/",
+      "destination": "/mobile-app-development-company-delhi/index.html"
+    },
+    {
+      "source": "/shopify-development-company-delhi/",
+      "destination": "/shopify-development-company-delhi/index.html"
+    },
+    {
+      "source": "/flutter-app-development-company-india/",
+      "destination": "/flutter-app-development-company-india/index.html"
+    },
+    {
+      "source": "/ai-chatbot-development-company-india/",
+      "destination": "/ai-chatbot-development-company-india/index.html"
+    },
+    {
+      "source": "/saas-development-company-india/",
+      "destination": "/saas-development-company-india/index.html"
+    },
+    {
+      "source": "/app-development-cost-india/",
+      "destination": "/app-development-cost-india/index.html"
+    },
+    {
+      "source": "/ai-agent-development-company-india/",
+      "destination": "/ai-agent-development-company-india/index.html"
+    },
+    {
+      "source": "/ai-automation-agency-india/",
+      "destination": "/ai-automation-agency-india/index.html"
+    },
+    {
+      "source": "/ui-ux-design-services/",
+      "destination": "/ui-ux-design-services/index.html"
+    },
+    {
+      "source": "/seo-ai-search-optimization/",
+      "destination": "/seo-ai-search-optimization/index.html"
+    },
+    {
+      "source": "/brand-identity-design-services/",
+      "destination": "/brand-identity-design-services/index.html"
+    },
     {
       "source": "/((?!assets/|common/|customized/|home/|placeholders/|thumbnails/|.*\\..*).*)",
       "destination": "/index.html"

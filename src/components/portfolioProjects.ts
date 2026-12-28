@@ -28,9 +28,9 @@ export const portfolioProjects: PortfolioProject[] = [
   {
     title: 'University Updates',
     description: 'Exam results and notifications portal.',
-    image: '/customized/university-updates.webp',
-    imageAlt: 'University Updates education portal homepage with exam resources and student notifications',
-    imageHeight: 476,
+    image: '/customized/university-updates-showcase.webp',
+    imageAlt: 'University Updates education portal shown on a laptop and phone with lime green branding',
+    imageHeight: 1000,
     externalLink: 'https://universityupdates.co.in/',
     tag: 'Education portal',
     category: 'websites',

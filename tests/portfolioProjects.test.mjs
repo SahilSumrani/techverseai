@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import { portfolioProjects } from '../src/components/portfolioProjects.ts';
 
-test('portfolio has all seven unique project previews, including the six showcase assets', () => {
+test('portfolio has all seven unique project previews, including seven showcase assets', () => {
   assert.equal(portfolioProjects.length, 7);
   assert.equal(new Set(portfolioProjects.map(p => p.title)).size, 7);
   assert.equal(new Set(portfolioProjects.map(p => p.externalLink)).size, 7);
-  assert.equal(portfolioProjects.filter(p => p.image.endsWith('-showcase.webp')).length, 6);
+  assert.equal(portfolioProjects.filter(p => p.image.endsWith('-showcase.webp')).length, 7);
   for (const project of portfolioProjects) {
     assert.match(project.externalLink, /^https:\/\//);
     assert.ok(project.imageAlt.length > 25);

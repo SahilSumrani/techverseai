@@ -56,7 +56,7 @@
     panel = document.createElement('section');
     panel.className = 'tv-analytics-consent';
     panel.setAttribute('aria-label', 'Analytics preferences');
-    panel.innerHTML = '<div><strong>Website analytics</strong><p>Help us improve Techverse AI by allowing optional analytics cookies. You can change your preference in our <a href="/privacy#analytics-preferences">Privacy Policy</a>.</p></div><div class="tv-analytics-actions"><button type="button" data-choice="denied">Decline</button><button type="button" data-choice="granted">Allow analytics</button></div>';
+    panel.innerHTML = '<div><strong>We use cookies</strong><p>We use optional analytics cookies to understand how our website is used and improve your browsing experience. You can manage your preferences in our <a href="/privacy#analytics-preferences">Privacy Policy</a>.</p></div><div class="tv-analytics-actions"><button type="button" data-choice="denied">Decline</button><button type="button" data-choice="granted">Allow analytics</button></div>';
     panel.addEventListener('click', event => {
       const button = event.target.closest('button[data-choice]');
       if (button) choose(button.dataset.choice);

@@ -4,72 +4,11 @@ import { TickerBanner } from './TickerBanner';
 import { Footer } from './Footer';
 import { FloatingActions } from './FloatingActions';
 
-interface Project {
-  title: string;
-  image: string;
-  link: string;
-  points: string[];
-  imageOrder: string; // 'md:order-1' or 'md:order-2'
-  textOrder: string;  // 'md:order-2' or 'md:order-1'
-}
-
-const projects: Project[] = [
-  {
-    title: 'Dyu Solar',
-    image: '/customized/dyu-solar.webp',
-    link: 'https://dyusolar.com/',
-    imageOrder: 'md:order-1',
-    textOrder: 'md:order-2',
-    points: [
-      'Clean, sustainable solar energy solutions for residential & commercial needs.',
-      'Showcasing solar panel installations, net metering & energy savings calculator.',
-      'Fast inquiry form and seamless consultation booking for solar power.',
-      'Mobile-optimised responsive design highlighting green eco-friendly credentials.'
-    ]
-  },
-  {
-    title: 'University Updates',
-    image: '/customized/university-updates.webp',
-    link: 'https://universityupdates.co.in/',
-    imageOrder: 'md:order-2',
-    textOrder: 'md:order-1',
-    points: [
-      'Comprehensive educational news, exam results & university notifications portal.',
-      'Real-time updates on exam schedules, admit cards & academic syllabus.',
-      'Clean category hierarchy for universities, competitive exams & admission alerts.',
-      'Fast loading mobile-optimised portal designed for high traffic performance.'
-    ]
-  },
-  {
-    title: 'Vinayak Jyotish',
-    image: '/customized/vinayak-jyotish.webp',
-    link: 'https://vinayakjyotish.org/',
-    imageOrder: 'md:order-1',
-    textOrder: 'md:order-2',
-    points: [
-      'Vedic astrology & spiritual consultation platform with online booking.',
-      'Detailed gemstone recommendations, horoscope matching & ritual guidance.',
-      'User-friendly layout designed for quick appointment scheduling.',
-      'Responsive mobile interface optimised for global visitors.'
-    ]
-  },
-  {
-    title: 'Cycle Store Ecom',
-    image: '/customized/cycle-store.webp',
-    link: 'https://cycle-website-sage.vercel.app/',
-    imageOrder: 'md:order-2',
-    textOrder: 'md:order-1',
-    points: [
-      'Modern online bicycle storefront with interactive gear & model selection.',
-      'Sleek product showcase for premium cycles, accessories & riding gear.',
-      'Optimised responsive shopping cart with seamless checkout flow.',
-      'Fast loading mobile UX designed for outdoor & fitness enthusiasts.'
-    ]
-  }
-];
+import { portfolioProjects, type ProjectCategory } from './portfolioProjects';
 
 export const CustomizedPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'websites' | 'applications'>('websites');
+  const [activeTab, setActiveTab] = useState<'all' | ProjectCategory>('all');
+  const projects = activeTab === 'all' ? portfolioProjects : portfolioProjects.filter(project => project.category === activeTab);
 
   return (
     <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden selection:bg-black selection:text-white font-poppins">
@@ -109,40 +48,29 @@ export const CustomizedPage: React.FC = () => {
         </h2>
 
         {/* Tabs */}
-        <div className="flex justify-center gap-3 mt-8" style={{ fontFamily: 'Matter, sans-serif' }}>
-          <button
-            onClick={() => setActiveTab('websites')}
-            className={`px-6 py-2 rounded-xl transition-all duration-300 transform ${
-              activeTab === 'websites'
+        <div className="flex flex-wrap justify-center gap-3 mt-8" style={{ fontFamily: 'Matter, sans-serif' }}>
+          {([['all', 'All projects'], ['websites', 'Websites'], ['applications', 'Applications']] as const).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={activeTab === value} onClick={() => setActiveTab(value)}
+              className={`px-4 sm:px-6 py-2 rounded-xl transition-all duration-300 transform ${activeTab === value
                 ? 'bg-black text-white shadow-lg -translate-y-0.5'
-                : 'bg-white text-gray-700 shadow-sm border border-gray-200 hover:shadow-md hover:-translate-y-0.5'
-            }`}
-          >
-            Websites
-          </button>
-          <button
-            onClick={() => setActiveTab('applications')}
-            className={`px-6 py-2 rounded-xl transition-all duration-300 transform ${
-              activeTab === 'applications'
-                ? 'bg-black text-white shadow-lg -translate-y-0.5'
-                : 'bg-white text-gray-700 shadow-sm border border-gray-200 hover:shadow-md hover:-translate-y-0.5'
-            }`}
-          >
-            Applications
-          </button>
+                : 'bg-white text-gray-700 shadow-sm border border-gray-200 hover:shadow-md hover:-translate-y-0.5'}`}>
+              {label}
+            </button>
+          ))}
         </div>
 
         {/* Project List */}
         <section className="mt-16 w-full max-w-7xl mx-auto px-4 md:px-12 space-y-20">
           {projects.map((project, idx) => (
-            <div key={idx} className="grid md:grid-cols-2 gap-12 items-center px-2 md:px-6">
-              <div className={`flex justify-center p-4 rounded-2xl bg-gray-100 shadow-md ${project.imageOrder}`}>
-                <img src={project.image} srcSet={`${project.image} 1000w`} sizes="(max-width: 768px) 90vw, 448px" width="1000" height="472" loading="lazy" decoding="async" alt={`${project.title} website project preview`} className="rounded-xl w-[90%] max-w-md hover:scale-105 transition-transform duration-500" />
+            <div key={project.title} className="grid md:grid-cols-2 gap-12 items-center px-2 md:px-6">
+              <div className={`flex justify-center p-4 rounded-2xl bg-gray-100 shadow-md ${idx % 2 === 0 ? 'md:order-1' : 'md:order-2'}`}>
+                <img src={project.image} srcSet={`${project.image} 1000w`} sizes="(max-width: 768px) 90vw, 448px" width="1000" height={project.imageHeight} loading="lazy" decoding="async" alt={project.imageAlt} className="rounded-xl w-full max-w-lg object-contain hover:scale-[1.02] transition-transform duration-500" />
               </div>
-              <div className={`rounded-xl text-left ${project.textOrder}`}>
+              <div className={`rounded-xl text-left ${idx % 2 === 0 ? 'md:order-2' : 'md:order-1'}`}>
                 <h3 className="text-2xl md:text-3xl text-gray-900 mb-6 text-center md:text-left font-medium" style={{ fontFamily: 'Matter, sans-serif' }}>
                   {project.title}
                 </h3>
+                {project.status && <p className="text-sm font-semibold text-blue-600 mb-4">{project.status}</p>}
                 <ul className="space-y-3 mb-6">
                   {project.points.map((point, pIdx) => (
                     <li key={pIdx} className="flex items-start gap-3 text-gray-600 text-base md:text-lg">
@@ -156,11 +84,11 @@ export const CustomizedPage: React.FC = () => {
                 <a
                   target="_blank"
                   rel="noopener noreferrer"
-                  href={project.link}
+                  href={project.externalLink}
                   className="px-6 py-2 bg-black text-white rounded-xl shadow-md hover:bg-gray-800 transition-colors inline-flex items-center justify-center min-h-[44px]"
                   style={{ fontFamily: 'Matter, sans-serif' }}
                 >
-                  View Website
+                  {project.status ? 'View product preview' : 'View Website'}
                 </a>
               </div>
             </div>

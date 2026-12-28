@@ -1,43 +1,6 @@
 import React from 'react';
 
-interface Project {
-  title: string;
-  description: string;
-  image: string;
-  externalLink: string;
-  tag: string;
-}
-
-const projects: Project[] = [
-  {
-    title: 'Dyu Solar',
-    description: 'Solar energy website with a net-metering calculator and enquiry form.',
-    image: '/customized/dyu-solar.webp',
-    externalLink: 'https://dyusolar.com/',
-    tag: 'Solar energy'
-  },
-  {
-    title: 'University Updates',
-    description: 'Exam results and notifications portal.',
-    image: '/customized/university-updates.webp',
-    externalLink: 'https://universityupdates.co.in/',
-    tag: 'Education portal'
-  },
-  {
-    title: 'Vinayak Jyotish',
-    description: 'Astrology booking platform.',
-    image: '/customized/vinayak-jyotish.webp',
-    externalLink: 'https://vinayakjyotish.org/',
-    tag: 'Booking platform'
-  },
-  {
-    title: 'Cycle Store Ecom',
-    description: 'Bicycle ecommerce store.',
-    image: '/customized/cycle-store.webp',
-    externalLink: 'https://cycle-website-sage.vercel.app/',
-    tag: 'Ecommerce'
-  }
-];
+import { portfolioProjects } from './portfolioProjects';
 
 export const PortfolioSection: React.FC = () => {
   return (
@@ -50,35 +13,32 @@ export const PortfolioSection: React.FC = () => {
           Selected Project Work
         </h2>
         <p className="text-gray-600 text-center max-w-2xl mx-auto px-2 text-sm sm:text-base lg:text-lg mb-10 sm:mb-14">
-          Explore real-world case studies detailing our problem-solving approach, technical execution, and client outcomes.
+          Explore our websites, digital products and application prototypes, with branded design showcases and live project links.
         </p>
       </div>
 
       <div className="max-w-7xl 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:gap-8 grid-cols-1 md:grid-cols-2">
-          {projects.map((item, idx) => (
+        <div className="grid gap-6 lg:gap-8 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
+          {portfolioProjects.map((item) => (
             <div
-              key={idx}
+              key={item.title}
               className="bg-white p-5 sm:p-7 rounded-2xl shadow-xs hover:shadow-xl transition-all duration-300 border border-gray-200/90 flex flex-col justify-between group"
             >
               <div>
-                <div className="rounded-xl w-full h-48 sm:h-64 lg:h-72 overflow-hidden mb-5 bg-gray-100 relative">
+                <div className="rounded-xl w-full aspect-square overflow-hidden mb-5 bg-gray-100 relative">
                   <img
-                    alt={item.title}
+                    alt={item.imageAlt}
                     src={item.image}
                     srcSet={`${item.image} 1000w`}
-                    sizes="(max-width: 768px) 90vw, 600px"
+                    sizes="(max-width: 640px) 90vw, (max-width: 1280px) 45vw, 390px"
                     width="1000"
-                    height="472"
+                    height={item.imageHeight}
                     decoding="async"
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
                   />
-                  <span className="absolute top-3 right-3 bg-black/85 backdrop-blur-md text-white text-[11px] sm:text-xs font-medium px-3 py-1 rounded-full shadow-sm">
-                    {item.tag}
-                  </span>
                 </div>
-                <span className="text-xs font-semibold text-blue-600 uppercase tracking-wide block mb-1">Selected project</span>
+                <span className="text-xs font-semibold text-blue-600 uppercase tracking-wide block mb-1">{item.tag}{item.status ? ` · ${item.status}` : ''}</span>
                 <h3 className="text-lg sm:text-xl font-bold mb-2.5 text-gray-900 group-hover:text-blue-600 transition-colors leading-snug">
                   {item.title}
                 </h3>
@@ -94,7 +54,7 @@ export const PortfolioSection: React.FC = () => {
                   href={item.externalLink}
                   className="text-xs text-gray-500 hover:text-gray-900 transition-colors underline shrink-0"
                 >
-                  Live Preview
+                  {item.status ? 'View product preview' : 'Live Preview'}
                 </a>
               </div>
             </div>

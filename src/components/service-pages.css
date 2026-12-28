@@ -78,3 +78,20 @@
 .development-bento .service-bento-card:nth-child(1) .service-visual,.development-bento .service-bento-card:nth-child(4) .service-visual{flex:0 0 auto;max-height:none;aspect-ratio:1;background:#fff}
 .related-card p,.service-visual-note{font-weight:400}
 @media(max-width:850px){.development-bento .service-bento-card:nth-child(1) .service-visual,.development-bento .service-bento-card:nth-child(4) .service-visual{aspect-ratio:16/10}}
+/* Depth Field is used only for the service directory. Actual H1 remains crawlable. */
+.service-page-hero.services-depth-hero{position:relative;display:grid;place-items:center;isolation:isolate;min-height:400px;padding:48px 0;overflow:hidden;text-align:center}
+.services-depth-art{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.services-depth-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 48% 62% at center,#fff 32%,#ffffffdf 57%,#ffffff00 100%)}
+.services-depth-copy{position:relative;text-align:center;max-width:800px;margin:0 auto;padding:20px 18px}
+.service-index-hero.services-depth-hero h1{font-size:clamp(39px,5.1vw,72px);line-height:1.06;max-width:800px;margin:0 auto 26px;letter-spacing:-.045em;grid-row:auto;text-wrap:balance}
+.service-index-hero.services-depth-hero .service-primary{justify-self:center}
+.development-bento .service-bento-card:nth-child(3) .service-visual{aspect-ratio:16/10;background:#eef1f5}
+.development-bento .service-bento-card:nth-child(3) .service-visual img{object-fit:contain}
+.service-visual:has(img[src$="n8n-workflow-concept.webp"]){padding:0;background:#1d1d22}
+.service-visual:has(img[src$="n8n-workflow-concept.webp"]) img{object-fit:contain;filter:none}
+.service-visual:has(img[src$="n8n-workflow-concept.webp"]) .service-visual-note{display:none}
+@media(max-width:640px){.service-page-hero.services-depth-hero{min-height:330px;padding:32px 0}.services-depth-copy{padding:18px 10px}.services-depth-hero::before{background:radial-gradient(ellipse 75% 69% at center,#fff 34%,#ffffffde 57%,#ffffff00 100%)}.service-index-hero.services-depth-hero h1{font-size:clamp(34px,9vw,48px);margin-bottom:22px}}
+.service-page-hero.services-depth-hero{grid-template-columns:minmax(0,1fr);column-gap:0;min-height:450px}
+.services-depth-art{transform:scale(1.25);transform-origin:center}
+.services-depth-hero::before{background:radial-gradient(ellipse 36% 50% at center,#fff 12%,#ffffffec 43%,#ffffffb0 65%,#ffffff00 100%)}
+@media(max-width:640px){.service-page-hero.services-depth-hero{min-height:340px}.services-depth-art{transform:scale(1.08)}.services-depth-hero::before{background:radial-gradient(ellipse 70% 62% at center,#fff 24%,#ffffffea 53%,#ffffff00 100%)}}

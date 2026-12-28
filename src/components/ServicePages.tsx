@@ -1,6 +1,7 @@
 import React,{useState,useRef,useEffect} from 'react';
 import {ArrowUpRight,X} from 'lucide-react';
 import {Navbar} from './Navbar';
+import {DepthField} from './depth-field';
 import {Footer} from './Footer';
 import {portfolioProjects} from './portfolioProjects';
 import content from '../data/serviceContent.json';
@@ -87,7 +88,7 @@ const serviceMedia:Record<string,ServiceMedia>={
  'shopify-development-company-delhi':projectMedia('CYCLEN'),
  'ai-agent-development-company-india':conceptMedia('voice-preview','Techverse Assistant voice conversation interface demo'),
  'ai-chatbot-development-company-india':conceptMedia('chat-preview','Techverse Assistant sample chatbot conversation'),
- 'ai-automation-agency-india':conceptMedia('workflow-preview','Sample automated enquiry and CRM workflow'),
+ 'ai-automation-agency-india':{src:'/service-work/n8n-workflow-concept.webp',alt:'n8n-style workflow concept connecting webhook, validation, AI classification, CRM, approval and notifications',kind:'concept'},
  'ui-ux-design-services':projectMedia('University Updates'),
  'brand-identity-design-services':{src:'/service-work/hatch.webp',second:'/service-work/seetech.webp',alt:'Hatch and Seetech visual identity mockups',kind:'brand'},
  'seo-ai-search-optimization':conceptMedia('search-preview','Illustrative optimized search result preview'),
@@ -146,7 +147,7 @@ export function ServicePages({slug}:{slug:string}){
  return <div className="service-page"><header id="top" className="w-full bg-cover bg-center relative" style={{backgroundImage:"url('/common/Bg2.webp')"}}><Navbar motionPreview/></header>
  <main id="main-content" className="service-main">
  <nav className="service-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{service?<><a href="/services/">Services</a><span>/</span><span aria-current="page">{heading}</span></>:<span aria-current="page">Services</span>}</nav>
- <section className={'service-page-hero'+(!service?' service-index-hero':'')}><h1>{heading}</h1><p>{service?service.intro:'Explore website and mobile development, AI agents, workflow automation, SaaS, design, SEO and branding from Techverse AI in New Delhi.'}</p><a className="service-primary" href="/contact">Get a project quote</a></section>
+ {service?<section className="service-page-hero"><h1>{heading}</h1><p>{service.intro}</p><a className="service-primary" href="/contact">Get a project quote</a></section>:<section className="service-page-hero service-index-hero services-depth-hero"><div className="services-depth-art" aria-hidden="true"><DepthField images={['/customized/dyu-solar-showcase.webp','/customized/cyclen-showcase.webp','/customized/careerverse-ai-showcase.webp','/customized/university-updates-showcase.webp','/service-work/hatch.webp','/service-work/seetech.webp']} showText={false} height="100%" count={30} spread={20} imageSize={6.8} imageRadius={8} speed={5} entryBurst={55} entryDuration={2.5} scrollBoost={18} rotationSpeed={7} background="#ffffff" color="#111827"/></div><div className="services-depth-copy"><h1>{heading}</h1><a className="service-primary" href="/contact">Get a project quote</a></div></section>}
  {service?<>
  {slug==='brand-identity-design-services'?<BrandGallery/>:<Demo slug={slug}/>}
  <section className="service-detail-block"><h2>What we can help with</h2><div className="service-detail-grid">{service.sections.map(([h,p])=><article key={h}><h3>{h}</h3><p>{p}</p></article>)}</div></section>

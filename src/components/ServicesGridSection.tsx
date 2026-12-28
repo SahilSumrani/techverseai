@@ -1,5 +1,4 @@
-import React, {useState} from 'react';
-import { AudioLines } from 'lucide-react';
+import React from 'react';
 
 interface PrimaryService {
   title: string;
@@ -50,16 +49,6 @@ const secondaryServices: SecondaryService[] = [
   { title: 'Branding', description: 'Brand identity work for businesses and digital products.' }
 ];
 
-const AgentPreview: React.FC = () => {
-  const [showResponse,setShowResponse] = useState(false);
-  return <div className="motion-voice-demo">
-    <span className="demo-label">AI agent interaction preview (scripted)</span>
-    <p className="demo-message" aria-live="polite">{showResponse ? "An agent could collect the caller's requirements, check available slots and pass a qualified enquiry to your team." : "Example: A customer wants to book a discovery call with your business."}</p>
-    <button type="button" onClick={() => setShowResponse(v => !v)}><AudioLines size={18} aria-hidden="true" />{showResponse ? 'Reset example' : 'Preview agent response'}</button>
-    <span className="demo-label">Illustrative only. No microphone or live AI connection.</span>
-  </div>;
-};
-
 export const ServicesGridSection: React.FC = () => {
   return (
     <section id="services" style={{ fontFamily: 'Matter, sans-serif' }} className="flow-root w-full mt-6 mb-20 sm:mt-8 sm:mb-28 bg-[#f7f7f7]">
@@ -106,7 +95,6 @@ export const ServicesGridSection: React.FC = () => {
                 <div key={card.title} className={`service-card bg-white border-2 border-white rounded-[16px] px-6 sm:px-8 py-7 flex flex-col gap-2 ${idx < 2 || idx >= 5 ? "lg:col-span-3" : "lg:col-span-2"}`}>
                   <h3 className="text-[20px] font-semibold leading-[1.2] text-black">{card.title}</h3>
                   <p className="text-[14px] leading-[1.4] text-[#353535]">{card.description}</p>
-                  {idx === 0 && <AgentPreview />}
                 </div>
               ))}
             </div>

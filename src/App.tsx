@@ -155,7 +155,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden selection:bg-black selection:text-white">
-      {!/^\/(?:admin|admindashboard|employee)(?:\/[^/]+)?\/?$/.test(pathname) && <FloatingActions hasBottomDock={pathname === '/'} />}
+      {!/^\/(?:admin|admindashboard|employee)(?:\/[^/]+)?\/?$/.test(pathname) && pathname !== '/contact' && pathname !== '/contact/' && <FloatingActions hasBottomDock={pathname === '/'} />}
       <Suspense fallback={<div className="min-h-screen bg-white" />}>
         {renderContent()}
       </Suspense>

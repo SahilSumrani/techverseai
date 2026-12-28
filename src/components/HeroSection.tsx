@@ -72,7 +72,7 @@ export const HeroSection: React.FC = () => {
             {/* Top Pill Tag */}
             <BorderBeam size="sm" colorVariant="colorful" strength={0.45} theme="light" className="mb-5 rounded-full">
               <a
-                href="/about-us#bootstrapped"
+                href="/about-us"
                 className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 shadow-xs transition-colors hover:border-blue-200 hover:bg-blue-50/40"
                 aria-label="Techverse AI is bootstrapped. Read our story."
               >

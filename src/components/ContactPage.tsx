@@ -1,208 +1,41 @@
-import React, { useState } from 'react';
-import { Navbar } from './Navbar';
-import { TickerBanner } from './TickerBanner';
-import { Footer } from './Footer';
-import { FloatingActions } from './FloatingActions';
-import { MapPin, Mail, Phone, User, MessageSquare, MailOpen } from 'lucide-react';
-import { saveQuery } from '../services/queryService';
-
-export const ContactPage: React.FC = () => {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await saveQuery({
-        ...formData,
-        source: 'Contact Us Page'
-      });
-      (window as Window & { dataLayer?: unknown[] }).dataLayer?.push({ event: 'enquiry_form_submit', page_location: window.location.pathname });
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setFormData({ name: '', phone: '', email: '', subject: '', message: '' });
-      }, 4000);
-    } catch (error) {
-      console.error('Could not submit the contact inquiry:', error);
-      window.alert('Your inquiry could not be submitted. Please try again or contact us by email.');
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden selection:bg-black selection:text-white font-poppins">
-      <FloatingActions />
-
-      {/* Hero Container */}
-      <div className="relative w-full flex flex-col bg-no-repeat bg-center bg-cover min-h-[70vh] sm:min-h-[75vh] md:min-h-screen" style={{ backgroundImage: "url('/common/Bg2.png')" }}>
-        <Navbar />
-
-        <div className="flex-1 flex flex-col justify-start pt-12 md:justify-center md:pt-0">
-          <section className="flex flex-1 items-start md:items-center justify-start md:justify-center text-center px-4 sm:px-6 pt-12 sm:pt-14 md:pt-0 h-[70vh] sm:h-[75vh] md:h-screen">
-            <div className="w-full">
-              <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl text-gray-900 leading-snug sm:leading-tight font-medium" style={{ fontFamily: 'Matter, sans-serif' }}>
-                Contact Us
-              </h1>
-              <p className="mt-4 sm:mt-6 text-sm sm:text-base md:text-lg text-gray-500/80 max-w-md sm:max-w-xl md:max-w-2xl mx-auto">
-                From idea to launch, we design and develop tailor-made websites & apps that scale with your business.
-              </p>
-            </div>
-          </section>
-        </div>
-
-        {/* Floating Side Objects */}
-        <img src="/common/object1.png" alt="Left Object" className="absolute top-20 left-2 w-14 sm:w-18 md:top-48 md:left-0 md:w-48 lg:top-48 lg:left-0 lg:w-64 float-animation pointer-events-none z-20" />
-        <img src="/common/object2.png" alt="Right Object" className="absolute top-20 right-2 w-14 sm:w-18 md:top-20 md:right-0 md:w-48 lg:top-20 lg:right-0 lg:w-64 float-animation pointer-events-none z-20" />
-
-        <TickerBanner />
-      </div>
-
-      {/* Main Contact Content */}
-      <section className="w-full bg-white py-16 px-6 sm:px-10 lg:px-20" style={{ fontFamily: 'Matter, sans-serif' }}>
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-          
-          {/* Left Details */}
-          <div className="flex flex-col justify-center">
-            <p className="text-sm text-gray-500 font-medium mb-2">Contact Form</p>
-            <h2 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-4 leading-tight">
-              Have a question? <br />Contact us now
-            </h2>
-            <p className="text-gray-600 leading-relaxed mb-8 max-w-xl font-poppins">
-              Have questions or need assistance? Our friendly team is ready to provide all the info you need — just get in touch.
-            </p>
-
-            <div className="space-y-6 text-gray-700">
-              <div className="flex items-start gap-4">
-                <span className="p-3 rounded-full bg-gray-100 text-gray-900 shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 font-poppins">Delhi, India</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <span className="p-3 rounded-full bg-gray-100 text-gray-900 shrink-0">
-                  <Mail className="w-5 h-5" />
-                </span>
-                <div>
-                  <a href="mailto:contact@techverseai.tech" className="text-sm text-gray-900 font-poppins hover:underline">
-                    contact@techverseai.tech
-                  </a>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Right Contact Form */}
-          <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-100">
-            {submitted ? (
-              <div className="p-8 text-center bg-green-50 rounded-xl border border-green-200 text-green-800">
-                <h3 className="text-xl font-semibold mb-2">Message Sent Successfully!</h3>
-                <p className="text-sm">Thank you for reaching out. Our team will contact you shortly.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      <User className="w-4 h-4" />
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      aria-label="Your name"
-                      placeholder="Your Name"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-gray-200 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 shadow-inner"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    />
-                  </div>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      <Phone className="w-4 h-4" />
-                    </span>
-                    <input
-                      type="tel"
-                      required
-                      aria-label="Phone number"
-                      placeholder="Phone Number"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-gray-200 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 shadow-inner"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      <MailOpen className="w-4 h-4" />
-                    </span>
-                    <input
-                      type="email"
-                      required
-                      aria-label="Email address"
-                      placeholder="Email Address"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-gray-200 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 shadow-inner"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
-                  </div>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                      <MessageSquare className="w-4 h-4" />
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      aria-label="Subject"
-                      placeholder="Subject"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-gray-200 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 shadow-inner"
-                      value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="relative">
-                  <span className="absolute left-3 top-3 text-gray-400">
-                    <MessageSquare className="w-4 h-4" />
-                  </span>
-                  <textarea
-                    required
-                    aria-label="Message"
-                    rows={6}
-                    placeholder="Message"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-50 border border-gray-200 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-black/10 shadow-inner resize-none"
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  />
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    className="px-8 py-3 bg-black text-white rounded-xl shadow-md hover:bg-gray-800 transition-colors font-medium text-sm"
-                  >
-                    Send Message
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-
-      </section>
-
-      <Footer />
-    </div>
-  );
+import React, {useState} from 'react';
+import {Navbar} from './Navbar';
+import {Footer} from './Footer';
+import {CheckCircle2, Instagram, Linkedin} from 'lucide-react';
+import {saveQuery} from '../services/queryService';
+import './contact-redesign.css';
+const emptyForm={name:'',phone:'',email:'',subject:'',message:''};
+const services=['Website','Mobile app','AI & automation','SaaS / MVP','UI/UX & branding','SEO / AEO','Other'];
+export const ContactPage:React.FC=()=>{
+ const [formData,setFormData]=useState(emptyForm),[pending,setPending]=useState(false),[submitted,setSubmitted]=useState(false),[errorMessage,setErrorMessage]=useState('');
+ const handleSubmit=async(e:React.FormEvent)=>{
+  e.preventDefault();if(pending)return;
+  if(Object.values(formData).some(v=>!v.trim())||formData.phone.trim().length<7){setErrorMessage('Please complete all fields with a valid contact number.');return;}
+  setPending(true);setErrorMessage('');
+  try{await saveQuery({...formData,source:'Contact Us Page'});(window as Window & {dataLayer?:unknown[]}).dataLayer?.push({event:'enquiry_form_submit',page_location:window.location.pathname});setSubmitted(true)}
+  catch(error){console.error('Could not submit the contact inquiry:',error);setErrorMessage('Your inquiry could not be submitted. Please try again or contact us by email.')}
+  finally{setPending(false)}
+ };
+ return <div className="contact-redesign min-h-screen text-gray-900"><header><Navbar motionPreview /></header>
+ <main id="main-content" className="contact-layout"><section className="contact-intro">
+  <h1>Let's <span>talk.</span></h1>
+  <p className="contact-lead">Tell us about your idea, your goals and when you want to launch. We'll help you work out the next step.</p>
+  <div className="contact-details"><div><span>Email us</span><a href="mailto:contact@techverseai.tech">contact@techverseai.tech</a></div><div><span>Based in</span><p>Delhi, India</p></div></div>
+  <div className="contact-social"><span>Find us online</span><div className="contact-social-links">
+    <a href="https://www.instagram.com/techverseai00/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={20} aria-hidden="true"/></a>
+    <a href="https://www.linkedin.com/in/techverse-ai-digital-solution-37b998426/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={20} aria-hidden="true"/></a>
+    <a href="https://x.com/TechVerseAII" target="_blank" rel="noopener noreferrer" aria-label="X"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22H17l-4.9-7.1L5.9 22H2.8l7.4-8.5L2.4 2h6.4l4.4 6.4L18.9 2Zm-1.1 18h1.7L7.9 4H6.1l11.7 16Z"/></svg></a>
+  </div></div>
+ </section><section className="contact-form-panel" aria-labelledby="enquiry-heading">
+ {submitted?<div className="contact-success" role="status"><CheckCircle2 size={42}/><h2>Message received.</h2><p>Thank you for reaching out. Our team will review your enquiry.</p><button type="button" className="motion-secondary" onClick={()=>{setFormData(emptyForm);setSubmitted(false)}}>Send another enquiry</button></div>:
+ <form onSubmit={handleSubmit} aria-busy={pending}><h2 id="enquiry-heading">Send us a message</h2><p className="contact-form-note">All fields are required.</p>
+ <div className="contact-input-grid">
+ <label>Your name<input name="name" required autoComplete="name" maxLength={120} placeholder="Full name" value={formData.name} onChange={e=>setFormData({...formData,name:e.target.value})}/></label>
+ <label>Your phone / WhatsApp<input name="phone" type="tel" required autoComplete="tel" minLength={7} maxLength={32} placeholder="Your contact number" value={formData.phone} onChange={e=>setFormData({...formData,phone:e.target.value})}/></label>
+ <label>Email address<input name="email" type="email" required autoComplete="email" maxLength={320} placeholder="you@company.com" value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})}/></label>
+ </div><fieldset className="contact-service-choice"><legend>What do you need?</legend><div>{services.map(service=><label key={service}><input type="radio" name="subject" value={service} required checked={formData.subject===service} onChange={e=>setFormData({...formData,subject:e.target.value})}/><span>{service}</span></label>)}</div></fieldset>
+ <label className="contact-message-label">Tell us about your idea<textarea name="message" required rows={5} maxLength={8000} placeholder="What are you building, and when do you want to launch?" value={formData.message} onChange={e=>setFormData({...formData,message:e.target.value})}/></label>
+ {errorMessage&&<p className="contact-error" role="alert">{errorMessage}</p>}
+ <div className="contact-submit-row"><button type="submit" className="motion-primary motion-press" disabled={pending}>{pending?'Sending...':'Send message'}</button><p>By submitting, you acknowledge our <a href="/privacy">Privacy Policy.</a></p></div></form>}
+ </section></main><Footer/></div>
 };

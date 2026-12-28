@@ -44,14 +44,13 @@ export const FaqSection: React.FC = () => {
   return (
     <section id="faq" className="border-t border-gray-100 bg-[#fafafa] py-16 sm:py-24" style={{ fontFamily: 'Matter, sans-serif' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-16 2xl:max-w-[1600px]">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center">
         <div>
           <h2 className="text-3xl font-semibold leading-tight tracking-tight text-gray-950 sm:text-5xl">Frequently asked questions</h2>
-          <p className="mt-5 max-w-sm text-base leading-relaxed text-gray-600">Need to discuss your project? We can answer questions about scope, timing, and delivery.</p>
-          <a href="/book-a-call" className="mt-6 inline-flex min-h-[44px] items-center border-b border-gray-900 text-sm font-semibold text-gray-900 transition-colors hover:border-blue-600 hover:text-blue-600">Book a call</a>
+
         </div>
 
-        <div className="border-t border-gray-300">
+        <div className="mt-9 sm:mt-12 border-t border-gray-300">
           {faqs.map((faq, index) => {
             const open = openIndex === index;
             const buttonId = `faq-question-${index}`;
@@ -65,14 +64,14 @@ export const FaqSection: React.FC = () => {
                     aria-expanded={open}
                     aria-controls={panelId}
                     onClick={() => setOpenIndex(open ? null : index)}
-                    className="flex w-full items-center justify-between gap-5 py-5 text-left text-base font-medium leading-snug text-gray-900 transition-colors hover:text-blue-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:py-6 sm:text-lg"
+                    className="relative flex w-full items-center justify-center gap-5 py-5 px-10 text-center text-base font-medium leading-snug text-gray-900 transition-colors hover:text-blue-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:py-6 sm:text-lg"
                   >
                     <span>{faq.question}</span>
-                    <ChevronDown size={20} aria-hidden="true" className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-blue-600' : 'text-gray-500'}`} />
+                    <ChevronDown size={20} aria-hidden="true" className={`absolute right-3 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-blue-600' : 'text-gray-500'}`} />
                   </button>
                 </h3>
                 <div id={panelId} role="region" aria-labelledby={buttonId} aria-hidden={!open} data-open={open} className="motion-accordion">
-                  <div><p className="pb-5 pr-10 pt-1 text-sm leading-relaxed text-gray-600 sm:pb-6 sm:text-base">{faq.answer}</p></div>
+                  <div><p className="pb-5 px-8 pt-1 text-center text-sm leading-relaxed text-gray-600 sm:pb-6 sm:text-base">{faq.answer}</p></div>
                 </div>
               </div>
             );

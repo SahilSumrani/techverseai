@@ -1,61 +1,35 @@
 import React from 'react';
-import { Navbar } from './Navbar';
-import { TickerBanner } from './TickerBanner';
-import { Footer } from './Footer';
-import { FloatingActions } from './FloatingActions';
-import { FaqSection } from './FaqSection';
+import {Navbar} from './Navbar';
+import {Footer} from './Footer';
+import './about-story.css';
 
-export const AboutPage: React.FC = () => {
-  return (
-    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden selection:bg-black selection:text-white font-poppins">
-      <FloatingActions />
-
-      {/* Hero Container */}
-      <div className="relative w-full flex flex-col bg-no-repeat bg-center bg-cover min-h-[70vh] sm:min-h-[75vh] md:min-h-screen" style={{ backgroundImage: "url('/common/Bg2.png')" }}>
-        <Navbar />
-
-        <div className="flex-1 flex flex-col justify-start pt-12 md:justify-center md:pt-0">
-          <section className="flex flex-1 items-start md:items-center justify-start md:justify-center text-center px-4 sm:px-6 pt-12 sm:pt-14 md:pt-0 h-[70vh] sm:h-[75vh] md:h-screen">
-            <div className="w-full max-w-4xl mx-auto">
-              <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl text-gray-900 leading-snug sm:leading-tight font-medium" style={{ fontFamily: 'Matter, sans-serif' }}>
-                Building the Digital Future
-              </h1>
-              <p className="mt-4 sm:mt-6 text-sm sm:text-base md:text-lg text-gray-500/80 max-w-md sm:max-w-xl md:max-w-2xl mx-auto">
-                We empower businesses through innovative technology, custom software development, and prebuilt digital solutions designed for modern growth.
-              </p>
-            </div>
-          </section>
-        </div>
-
-        {/* Floating Side Objects */}
-        <img src="/common/object1.png" alt="Left Object" className="absolute top-20 left-2 w-14 sm:w-18 md:top-48 md:left-0 md:w-48 lg:top-48 lg:left-0 lg:w-64 float-animation pointer-events-none z-20" />
-        <img src="/common/object2.png" alt="Right Object" className="absolute top-20 right-2 w-14 sm:w-18 md:top-20 md:right-0 md:w-48 lg:top-20 lg:right-0 lg:w-64 float-animation pointer-events-none z-20" />
-
-        <TickerBanner />
-      </div>
-
-      {/* Who We Are Section */}
-      <section id="bootstrapped" className="w-full bg-white py-16 px-6 sm:px-10 lg:px-20 border-b border-gray-100" style={{ fontFamily: 'Matter, sans-serif' }}>
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-block px-5 py-2 bg-white shadow-md rounded-full text-gray-600 text-xs sm:text-sm font-medium border border-gray-100 mb-6">
-            Bootstrapped by choice
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-medium text-gray-900 mb-6 leading-tight">
-            Building independently, with our customers
-          </h2>
-          <p className="text-gray-600 text-base sm:text-lg leading-relaxed font-poppins mb-6">
-            Techverse AI is a bootstrapped digital product and development agency. We work directly with businesses to turn practical ideas into websites, apps, SaaS products and AI solutions.
-          </p>
-          <p className="text-gray-600 text-base sm:text-lg leading-relaxed font-poppins">
-            We are building independently and grow through the work we deliver with our customers. Every engagement starts with understanding the goals, agreeing the scope and choosing a solution that fits.
-          </p>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <FaqSection />
-
-      <Footer />
+const approach = [
+ ['Understand','We listen first, define the business problem and agree on clear requirements.'],
+ ['Design','We plan the product experience around the people who will use it.'],
+ ['Develop','We build and test the agreed solution, with clear communication throughout.'],
+ ['Deliver','We hand over the product and discuss the right support and next steps.']
+];
+export const AboutPage:React.FC=()=>(
+ <div className="about-studio min-h-screen bg-white text-gray-900">
+  <header><Navbar motionPreview/></header>
+  <main id="main-content">
+   <section className="about-studio-hero">
+    <div className="about-studio-wrap">
+     <p className="about-studio-kicker">Techverse AI / New Delhi, India</p>
+     <h1>We turn ideas into<br/><span>digital products.</span></h1>
+     <div className="about-studio-hero-bottom"><p>An independent digital product and development agency for ambitious businesses. Built on practical design, software engineering and AI.</p><a href="/portfolio" className="motion-secondary motion-press">Explore our work</a></div>
     </div>
-  );
-};
+   </section>
+   <section id="bootstrapped" className="about-studio-journey"><div className="about-studio-wrap about-studio-grid">
+    <div><p className="about-studio-kicker">Our beginning</p><h2>Independent<br/>from day one.</h2></div>
+    <div><p>Sujay Kumar and Sahil Sumrani started Techverse AI together about a year ago, beginning with client projects and a shared ambition to create useful digital products.</p><p>In our first year, we built our experience through direct client work, expanding from websites and apps into ecommerce, SaaS, and AI-powered solutions.</p><p>We remain bootstrapped, growing through the projects we deliver and the relationships we build.</p></div>
+   </div></section>
+   <section className="about-studio-wrap about-studio-method">
+    <div><h2>Our approach.</h2><p>From the first conversation to delivery, we focus on what matters to the business.</p></div>
+    <div className="about-studio-method-list">{approach.map(([name,desc])=><article key={name}><h3>{name}</h3><p>{desc}</p></article>)}</div>
+   </section>
+   <section className="about-studio-offerings"><div className="about-studio-wrap about-studio-grid"><h2>What we build.</h2><div><p>Custom websites, mobile apps, ecommerce, SaaS and AI products. We combine design and engineering to create solutions suited to each client's goals.</p><a href="/#services" className="motion-secondary motion-press">View our services</a></div></div></section>
+   <section className="about-studio-wrap about-studio-end"><h2>Have something in mind?</h2><a href="/contact" className="motion-primary motion-press">Get in touch</a></section>
+  </main><Footer/>
+ </div>
+);

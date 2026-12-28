@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base='http://127.0.0.1:4187';
+const b=await chromium.launch({channel:'chrome',headless:true});
+for(const [width,height] of [[1440,900],[390,844]]){
+ const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+ await p.goto(base+'/',{waitUntil:'networkidle'});
+ assert.equal(await p.locator('a[href*="wa.me/"]').count(),0);
+ const footer=await p.locator('footer').evaluate(el=>({x:el.getBoundingClientRect().left,w:el.getBoundingClientRect().width}));
+ assert.equal(footer.x,0);assert.equal(footer.w,width);
+ assert.equal(await p.locator('#faq').getByText('Need to discuss your project?',{exact:false}).count(),0);
+ assert.equal(await p.locator('#faq a').count(),0);
+ const q=p.getByRole('button',{name:'How much does a custom web app cost?'});await q.click();assert.equal(await q.getAttribute('aria-expanded'),'true');
+ assert.equal(await q.evaluate(el=>getComputedStyle(el).textAlign),'center');
+ assert.equal(await p.locator('#faq-answer-2 p').evaluate(el=>getComputedStyle(el).textAlign),'center');
+ await p.locator('#faq').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-faq-'+width+'.png'});await p.locator('footer').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-footer-'+width+'.png'});
+ await p.getByRole('link',{name:/Read our story/i}).click();await p.getByRole('heading',{name:/We turn ideas into/}).waitFor();
+ assert.equal(new URL(p.url()).pathname,'/about-us');assert.equal(await p.locator('main img').count(),0);assert.equal(await p.locator('#bootstrapped').count(),1);
+ await p.screenshot({path:'preview-about-'+width+'.png'});
+ await p.goto(base+'/contact',{waitUntil:'networkidle'});await p.getByRole('heading',{name:"Let's talk.",exact:true}).waitFor();
+ assert.equal(await p.locator('a[href*="wa.me/"]').count(),0);assert.equal(await p.locator('a[href^="tel:"]').count(),0);
+ assert.equal(await p.locator('.contact-social-links a').count(),3);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await p.locator('.contact-service-choice label').filter({hasText:'AI & automation'}).click();
+ assert.equal(await p.locator('input[name=subject]:checked').inputValue(),'AI & automation');
+ assert.equal(await p.locator('form').evaluate(f=>f.checkValidity()),false);
+ await p.screenshot({path:'preview-contact-'+width+'.png'});
+ await p.close();
+}
+await b.close();console.log('PASS: centered FAQ without extra CTA, full-width footer, photo-free About link, contact socials and required form controls (desktop/mobile). No real enquiry submitted.');

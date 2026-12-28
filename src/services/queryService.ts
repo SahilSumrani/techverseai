@@ -62,7 +62,7 @@ export const getStoredQueries = async (): Promise<ContactQuery[]> => {
   if (error) throw error;
   return (data ?? []) as ContactQuery[];
 };
-export const saveQuery = async (query: NewContactQuery): Promise<ContactQuery> => {
+export const saveQuery = async (query: NewContactQuery): Promise<void> => {
   const normalized = {
     name: query.name.trim(),
     phone: query.phone.trim(),
@@ -72,14 +72,9 @@ export const saveQuery = async (query: NewContactQuery): Promise<ContactQuery> =
     source: query.source?.trim() || null
   };
 
-  const { data, error } = await getSupabase()
-    .from('contact_queries')
-    .insert(normalized)
-    .select('id, name, phone, email, subject, message, source, date, status')
-    .single();
-
+  // Public submissions are insert-only; SELECT is reserved for admins.
+  const { error } = await getSupabase().from('contact_queries').insert(normalized);
   if (error) throw error;
-  return data as ContactQuery;
 };
 
 export const updateQueryStatus = async (

@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {chromium} from 'playwright';
+const base='http://127.0.0.1:4187',origin='https://www.techverseai.in';
+const b=await chromium.launch({channel:'chrome',headless:true});
+const p=await b.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const xml=await fs.readFile('dist/sitemap.xml','utf8');const routes=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].slice(origin.length)).filter(s=>s.endsWith('/')&&s!=='/');
+assert.equal(routes.length,14);
+for(const path of routes){
+ const r=await p.request.get(base+path,{maxRedirects:0});assert.equal(r.status(),200,path);const text=await r.text();
+ assert.ok(text.includes('studio-footer-name'),path+' shared footer in HTML');assert.ok(text.includes('motion-nav-indicator'),path+' shared navbar in HTML');
+ await p.goto(base+path,{waitUntil:'domcontentloaded'});await p.locator('.service-page').waitFor();
+ assert.equal(await p.locator('footer .studio-footer-name img').getAttribute('src'),'/logo.png');
+ assert.equal(await p.locator('.service-page header img[src="/logo.png"]').count(),2);
+ assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),origin+path);
+ assert.ok(await p.locator('.service-work-grid article').count()>0,path);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,path);
+}
+await p.goto(base+'/ai-chatbot-development-company-india/',{waitUntil:'networkidle'});
+await p.getByRole('button',{name:'Play sample conversation'}).click();
+await p.getByText('Sample complete',{exact:true}).waitFor({timeout:10000});
+assert.ok(await p.getByText('Absolutely. Share your project',{exact:false}).isVisible());
+await p.locator('.service-demo').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-service-chatbot-desktop.png'});
+await p.goto(base+'/brand-identity-design-services/',{waitUntil:'networkidle'});
+assert.equal(await p.locator('.service-brand-grid figure').count(),5);
+for(const img of await p.locator('.service-brand-grid img').all()) await img.evaluate(x=>x.decode());
+await p.locator('.service-brand-grid').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-service-brand-desktop.png'});
+await p.goto(base+'/mobile-app-development-company-delhi/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Resources',exact:true}).click();await p.getByRole('heading',{name:'Study resources',exact:true}).waitFor();
+await p.goto(base+'/ai-automation-agency-india/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Run next step'}).click();assert.equal(await p.locator('.service-flow .completed').count(),1);
+await p.goto(base+'/seo-ai-search-optimization/',{waitUntil:'networkidle'});await p.getByRole('button',{name:'Show optimized example'}).click();await p.getByRole('heading',{name:'Web Development & AI Automation Agency in Delhi | Techverse AI'}).waitFor();
+await p.setViewportSize({width:390,height:844});await p.goto(base+'/ai-chatbot-development-company-india/',{waitUntil:'networkidle'});
+await p.getByRole('button',{name:'Toggle Navigation Menu'}).click();assert.equal(await p.getByRole('button',{name:'Toggle Navigation Menu'}).getAttribute('aria-expanded'),'true');
+await p.getByRole('button',{name:'Toggle Navigation Menu'}).click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+await p.locator('.service-demo').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-service-chatbot-mobile.png'});
+await p.goto(base+'/brand-identity-design-services/',{waitUntil:'networkidle'});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await p.locator('.service-brand-grid').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-service-brand-mobile.png'});
+await p.goto(base+'/services/',{waitUntil:'networkidle'});await p.screenshot({path:'preview-service-directory-mobile.png'});assert.ok(await p.getByRole('link',{name:'Explore AI automation agency in India'}).count());
+await b.close();assert.deepEqual(errors,[]);console.log('PASS: 14 rendered service routes with shared header/footer, portfolio, motion and branding; working voice, mobile, workflow, search demos and mobile menu.');

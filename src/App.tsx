@@ -9,8 +9,10 @@ import { AboutSection } from './components/AboutSection';
 import { TickerBanner } from './components/TickerBanner';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
+import './components/service-pages.css';
 
 // Dynamic Page imports for Code Splitting (Reduces Unused JS by ~45%)
+const ServicePages = lazy(() => import('./components/ServicePages').then(m => ({ default: m.ServicePages })));
 const PortfolioPage = lazy(() => import('./components/PortfolioPage').then(m => ({ default: m.PortfolioPage })));
 const CustomizedPage = lazy(() => import('./components/CustomizedPage').then(m => ({ default: m.CustomizedPage })));
 const PrebuiltPage = lazy(() => import('./components/PrebuiltPage').then(m => ({ default: m.PrebuiltPage })));
@@ -48,6 +50,8 @@ export const App: React.FC = () => {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname.replace(/\/$/, '') || '/');
   const prerenderedPaths = new Set(["/services/", "/website-development-company-delhi/", "/website-development-cost-delhi/", "/mobile-app-development-company-delhi/", "/shopify-development-company-delhi/", "/flutter-app-development-company-india/", "/ai-chatbot-development-company-india/", "/saas-development-company-india/", "/app-development-cost-india/", "/ai-agent-development-company-india/", "/ai-automation-agency-india/", "/ui-ux-design-services/", "/seo-ai-search-optimization/", "/brand-identity-design-services/", "/services", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india", "/ai-agent-development-company-india", "/ai-automation-agency-india", "/ui-ux-design-services", "/seo-ai-search-optimization", "/brand-identity-design-services", "/", "/prebuilt", "/portfolio", "/customized", "/about-us", "/contact", "/book-a-call", "/terms", "/privacy", "/refund"]);
 
+  const isServicePath = (path: string) => path !== '/' && prerenderedPaths.has(path + '/');
+
   useEffect(() => {
     const scrollToLocation = () => {
       const hash = window.location.hash.slice(1);
@@ -58,6 +62,7 @@ export const App: React.FC = () => {
       }));
     };
     const updateTitle = (path: string) => {
+      if (isServicePath(path)) return; // Keep the prerendered service document title.
       if (path === '/prebuilt') {
         document.title = 'Prebuilt SaaS Delivery in 48–72 Hours | Techverse AI';
       } else if (path === '/portfolio' || path === '/portfolio/') {
@@ -137,7 +142,7 @@ export const App: React.FC = () => {
     if (pathname === '/contact') return <ContactPage />;
     if (pathname === '/book-a-call') return <BookACallPage />;
     if (pathname === '/about-us') return <AboutPage />;
-    // Service documents are independently prerendered and navigated to natively.
+    if (isServicePath(pathname)) return <ServicePages slug={pathname.slice(1)} />;
 
     return <HomePage />;
   };

@@ -14,8 +14,8 @@ for(const [width,height] of [[1440,900],[390,844]]){
  assert.equal(await q.evaluate(el=>getComputedStyle(el).textAlign),'center');
  assert.equal(await p.locator('#faq-answer-2 p').evaluate(el=>getComputedStyle(el).textAlign),'center');
  await p.locator('#faq').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-faq-'+width+'.png'});await p.locator('footer').scrollIntoViewIfNeeded();await p.screenshot({path:'preview-footer-'+width+'.png'});
- await p.getByRole('link',{name:/Read our story/i}).click();await p.getByRole('heading',{name:/We turn ideas into/}).waitFor();
- assert.equal(new URL(p.url()).pathname,'/about-us');assert.equal(await p.locator('main img').count(),0);assert.equal(await p.locator('#bootstrapped').count(),1);
+ await p.getByRole('link',{name:/Read our story/i}).click();await p.getByRole('heading',{name:/We design it.*We build it/s}).waitFor();
+ assert.equal(new URL(p.url()).pathname,'/about-us');assert.equal(await p.locator('main img').count(),1);assert.equal(await p.locator('main img').getAttribute('src'),'/about/studio-blueprint.svg');assert.equal(await p.locator('#bootstrapped').count(),1);
  await p.screenshot({path:'preview-about-'+width+'.png'});
  await p.goto(base+'/contact',{waitUntil:'networkidle'});await p.getByRole('heading',{name:"Let's talk.",exact:true}).waitFor();
  assert.equal(await p.locator('a[href*="wa.me/"]').count(),1);assert.equal(await p.locator('a[href^="tel:"]').count(),0);

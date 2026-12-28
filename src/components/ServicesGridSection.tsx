@@ -60,9 +60,9 @@ const AgentPreview: React.FC = () => {
 
 export const ServicesGridSection: React.FC = () => {
   return (
-    <section id="services" style={{ fontFamily: 'Matter, sans-serif' }} className="py-20 sm:py-28 bg-white">
+    <section id="services" style={{ fontFamily: 'Matter, sans-serif' }} className="pt-6 pb-20 sm:pt-8 sm:pb-28 bg-white">
       <div className="container mx-auto px-4 md:px-12 max-w-[1440px] 2xl:max-w-[1680px]">
-        <div className="bg-[#f7f7f7] rounded-[24px] px-4 py-10 md:px-[80px] md:py-[80px] flex flex-col items-center gap-8 md:gap-12">
+        <div className="bg-[#f7f7f7] rounded-[24px] px-4 pt-6 pb-10 md:px-[80px] md:pt-10 md:pb-[80px] flex flex-col items-center gap-8 md:gap-12">
           
           {/* Section Title matching Lume Agency */}
           <h2 className="text-[32px] md:text-[48px] font-semibold leading-[1.2] text-black text-center">

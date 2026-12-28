@@ -5,7 +5,7 @@ const b=await chromium.launch({channel:'chrome',headless:true});
 for(const [width,height] of [[1440,900],[390,844]]){
  const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
  await p.goto(base+'/',{waitUntil:'networkidle'});
- assert.equal(await p.locator('a[href*="wa.me/"]').count(),0);
+ assert.equal(await p.locator('a[href*="wa.me/"]').count(),1);
  const footer=await p.locator('footer').evaluate(el=>({x:el.getBoundingClientRect().left,w:el.getBoundingClientRect().width}));
  assert.equal(footer.x,0);assert.equal(footer.w,width);
  assert.equal(await p.locator('#faq').getByText('Need to discuss your project?',{exact:false}).count(),0);
@@ -18,7 +18,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
  assert.equal(new URL(p.url()).pathname,'/about-us');assert.equal(await p.locator('main img').count(),0);assert.equal(await p.locator('#bootstrapped').count(),1);
  await p.screenshot({path:'preview-about-'+width+'.png'});
  await p.goto(base+'/contact',{waitUntil:'networkidle'});await p.getByRole('heading',{name:"Let's talk.",exact:true}).waitFor();
- assert.equal(await p.locator('a[href*="wa.me/"]').count(),0);assert.equal(await p.locator('a[href^="tel:"]').count(),0);
+ assert.equal(await p.locator('a[href*="wa.me/"]').count(),1);assert.equal(await p.locator('a[href^="tel:"]').count(),0);
  assert.equal(await p.locator('.contact-social-links a').count(),3);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await p.locator('.contact-service-choice label').filter({hasText:'AI & automation'}).click();

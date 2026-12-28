@@ -1,4 +1,5 @@
-import React from 'react';
+import React, {useState} from 'react';
+import { AudioLines } from 'lucide-react';
 
 interface PrimaryService {
   title: string;
@@ -47,7 +48,15 @@ const secondaryServicesRow1: SecondaryService[] = [
   { title: 'Branding', description: 'Brand identity work for businesses and digital products.' }
 ];
 
-const secondaryServicesRow2: SecondaryService[] = [];
+const AgentPreview: React.FC = () => {
+  const [showResponse,setShowResponse] = useState(false);
+  return <div className="motion-voice-demo">
+    <span className="demo-label">AI agent interaction preview (scripted)</span>
+    <p className="demo-message" aria-live="polite">{showResponse ? "An agent could collect the caller's requirements, check available slots and pass a qualified enquiry to your team." : "Example: A customer wants to book a discovery call with your business."}</p>
+    <button type="button" onClick={() => setShowResponse(v => !v)}><AudioLines size={18} aria-hidden="true" />{showResponse ? 'Reset example' : 'Preview agent response'}</button>
+    <span className="demo-label">Illustrative only. No microphone or live AI connection.</span>
+  </div>;
+};
 
 export const ServicesGridSection: React.FC = () => {
   return (
@@ -90,57 +99,14 @@ export const ServicesGridSection: React.FC = () => {
               ))}
             </div>
 
-            {/* Row 1 Secondary 3 Grid Cards */}
-            <div className="hidden md:grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {secondaryServicesRow1.map((card, idx) => (
-                <div
-                  key={idx}
-                  className="service-card bg-white border-2 border-white rounded-[16px] px-8 py-8 flex flex-col gap-2 hover:shadow-md transition-all duration-300"
-                >
-                  <h3 className="text-[20px] font-semibold leading-[1.2] text-black">
-                    {card.title}
-                  </h3>
-                  <p className="text-[14px] leading-[1.4] text-[#353535]">
-                    {card.description}
-                  </p>
+                <div key={idx} className="service-card bg-white border-2 border-white rounded-[16px] px-6 sm:px-8 py-7 flex flex-col gap-2">
+                  <h3 className="text-[20px] font-semibold leading-[1.2] text-black">{card.title}</h3>
+                  <p className="text-[14px] leading-[1.4] text-[#353535]">{card.description}</p>
+                  {idx === 0 && <AgentPreview />}
                 </div>
               ))}
-            </div>
-
-            {/* Row 2 Secondary 3 Grid Cards */}
-            <div className="hidden md:grid grid-cols-3 gap-4">
-              {secondaryServicesRow2.map((card, idx) => (
-                <div
-                  key={idx}
-                  className="service-card bg-white border-2 border-white rounded-[16px] px-8 py-7 flex flex-col gap-2 hover:shadow-md transition-all duration-300"
-                >
-                  <h3 className="text-[18px] font-semibold leading-[1.2] text-black">
-                    {card.title}
-                  </h3>
-                  <p className="text-[14px] leading-[1.4] text-[#353535]">
-                    {card.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* Mobile Scrollable View for secondary cards */}
-            <div className="md:hidden mt-4">
-              <div className="flex overflow-x-auto gap-3 snap-x snap-mandatory scrollbar-none pb-2 -mx-4 px-4">
-                {[...secondaryServicesRow1, ...secondaryServicesRow2].map((card, idx) => (
-                  <div
-                    key={idx}
-                    className="service-card bg-white border-2 border-white rounded-[16px] px-6 py-6 flex flex-col gap-2 min-w-[280px] shrink-0 snap-center shadow-xs"
-                  >
-                    <h3 className="text-[18px] font-semibold leading-[1.2] text-black">
-                      {card.title}
-                    </h3>
-                    <p className="text-[13px] leading-[1.4] text-[#353535]">
-                      {card.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
             </div>
 
           </div>
@@ -148,7 +114,7 @@ export const ServicesGridSection: React.FC = () => {
           {/* CTA button matching Lume black pill style */}
           <a
             href="/contact"
-            className="group inline-flex items-center justify-center gap-3 bg-black rounded-full px-8 py-4 text-white text-[17px] font-medium shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.4)] hover:bg-[#1A1A1A] hover:shadow-[0px_15px_30px_-5px_rgba(0,0,0,0.5)] transition-all duration-300 cursor-pointer mt-4 min-h-[48px]"
+            className="motion-press group inline-flex items-center justify-center gap-3 bg-black rounded-full px-8 py-4 text-white text-[17px] font-medium shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.4)] hover:bg-[#1A1A1A] hover:shadow-[0px_15px_30px_-5px_rgba(0,0,0,0.5)] transition-all duration-300 cursor-pointer mt-4 min-h-[48px]"
           >
             <span>Start Your Project</span>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className="transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300">

@@ -27,7 +27,7 @@ const EmployeePortal = lazy(() => import('./components/EmployeePortal').then(m =
 const HomePage: React.FC = () => (
   <div className="relative">
     <header id="top" className="w-full bg-cover bg-center relative" style={{ backgroundImage: "url('/common/Bg2.webp')" }}>
-      <Navbar />
+      <Navbar motionPreview />
     </header>
     <main id="main-content">
       <div className="w-full bg-cover bg-center relative overflow-hidden" style={{ backgroundImage: "url('/common/Bg2.webp')" }}>

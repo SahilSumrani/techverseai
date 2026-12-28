@@ -1,75 +1,72 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { portfolioProjects, type PortfolioProject } from './portfolioProjects';
+import './homepage-motion.css';
 
-import { portfolioProjects } from './portfolioProjects';
+const filters = [{ label: 'All projects', value: 'all' }, { label: 'Websites', value: 'websites' }, { label: 'Applications', value: 'applications' }] as const;
+type Filter = typeof filters[number]['value'];
 
 export const PortfolioSection: React.FC = () => {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [selected, setSelected] = useState<PortfolioProject | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const items = portfolioProjects.filter(p => filter === 'all' || p.category === filter);
+
+  useEffect(() => {
+    if (selected && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [selected]);
+
+  const close = () => dialog.current?.close();
+  const onClose = () => { setSelected(null); trigger.current?.focus(); };
+
   return (
     <section id="work" style={{ fontFamily: 'Matter, sans-serif' }} className="py-16 sm:py-24 bg-white">
       <div className="max-w-4xl mx-auto text-center px-4">
-        <div className="inline-block px-4 py-1.5 bg-white shadow-2xs border border-gray-200 rounded-full text-blue-600 font-semibold text-xs uppercase tracking-wider mb-4">
-          Selected Case Studies
-        </div>
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl text-center text-gray-900 mb-4 px-2 leading-tight font-bold">
-          Selected Project Work
-        </h2>
-        <p className="text-gray-600 text-center max-w-2xl mx-auto px-2 text-sm sm:text-base lg:text-lg mb-10 sm:mb-14">
-          Explore our websites, digital products and application prototypes, with branded design showcases and live project links.
-        </p>
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl text-center text-gray-900 mb-4 px-2 leading-tight font-bold">Selected Project Work</h2>
+        <p className="text-gray-600 text-center max-w-2xl mx-auto px-2 text-sm sm:text-base lg:text-lg mb-7">Explore our websites, digital products and application prototypes, with branded design showcases and live project links.</p>
       </div>
-
       <div className="max-w-7xl 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="motion-filter" role="group" aria-label="Filter selected projects" style={{ '--filter-index': filters.findIndex(f => f.value === filter) } as React.CSSProperties}>
+          <span className="motion-filter-indicator" aria-hidden="true" />
+          {filters.map(f => <button key={f.value} type="button" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>{f.label}</button>)}
+        </div>
+        <p className="sr-only" role="status">{items.length} projects shown</p>
         <div className="grid gap-6 lg:gap-8 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
-          {portfolioProjects.map((item) => (
-            <div
-              key={item.title}
-              className="bg-white p-5 sm:p-7 rounded-2xl shadow-xs hover:shadow-xl transition-all duration-300 border border-gray-200/90 flex flex-col justify-between group"
-            >
-              <div>
-                <div className="rounded-xl w-full aspect-square overflow-hidden mb-5 bg-gray-100 relative">
-                  <img
-                    alt={item.imageAlt}
-                    src={item.image}
-                    srcSet={`${item.image} 1000w`}
-                    sizes="(max-width: 640px) 90vw, (max-width: 1280px) 45vw, 390px"
-                    width="1000"
-                    height={item.imageHeight}
-                    decoding="async"
-                    loading="lazy"
-                    className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500"
-                  />
+          {items.map(item => (
+            <article key={item.title} className="bg-white rounded-2xl border border-gray-200/90 overflow-hidden flex flex-col">
+              <button type="button" className="motion-detail" aria-label={'View details for ' + item.title} onClick={e => { trigger.current = e.currentTarget; setSelected(item); }}>
+                <div className="w-full aspect-square overflow-hidden bg-gray-100">
+                  <img alt={item.imageAlt} src={item.image} width="1000" height={item.imageHeight} decoding="async" loading="lazy" className="w-full h-full object-contain" />
                 </div>
-                <span className="text-xs font-semibold text-blue-600 uppercase tracking-wide block mb-1">{item.tag}{item.status ? ` · ${item.status}` : ''}</span>
-                <h3 className="text-lg sm:text-xl font-bold mb-2.5 text-gray-900 group-hover:text-blue-600 transition-colors leading-snug">
-                  {item.title}
-                </h3>
-                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-6">
-                  {item.description}
-                </p>
+              </button>
+              <div className="p-5 sm:p-6 flex flex-col flex-1">
+                <span className="text-xs font-semibold text-blue-600 tracking-wide block mb-2">{item.tag}{item.status ? ' / ' + item.status : ''}</span>
+                <h3 className="text-lg sm:text-xl font-bold mb-2 text-gray-900 leading-snug">{item.title}</h3>
+                <p className="text-gray-600 text-sm leading-relaxed mb-5">{item.description}</p>
+                <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-4 mt-auto">
+                  <button type="button" className="text-sm font-semibold text-gray-900 hover:text-blue-600 underline underline-offset-4" onClick={e => { trigger.current = e.currentTarget; setSelected(item); }}>Project details</button>
+                  <a target="_blank" rel="noopener noreferrer" href={item.externalLink} className="text-xs text-gray-600 hover:text-blue-600 underline underline-offset-4">{item.status ? 'Product preview' : 'Live preview'}</a>
+                </div>
               </div>
-
-              <div className="flex items-center justify-between pt-4 border-t border-gray-100 gap-2">
-                <a
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href={item.externalLink}
-                  className="text-xs text-gray-500 hover:text-gray-900 transition-colors underline shrink-0"
-                >
-                  {item.status ? 'View product preview' : 'Live Preview'}
-                </a>
-              </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
-
-      <div className="flex justify-center mt-10 sm:mt-14">
-        <a
-          href="/customized"
-          className="border border-black px-8 py-3.5 rounded-full text-xs sm:text-sm font-medium hover:bg-black hover:text-white transition-all shadow-xs inline-flex items-center justify-center min-h-[48px]"
-        >
-          View All Projects
-        </a>
-      </div>
+      <div className="flex justify-center mt-10 sm:mt-14"><a href="/customized" className="motion-secondary motion-press">View all projects</a></div>
+      <dialog ref={dialog} className="motion-dialog" aria-labelledby="motion-project-title" onClose={onClose} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+        {selected && <div className="motion-dialog-grid">
+          <button type="button" autoFocus aria-label="Close project details" className="motion-round motion-dialog-close motion-press" onClick={close}><X size={21} /></button>
+          <img src={selected.image} alt={selected.imageAlt} width="1000" height={selected.imageHeight} />
+          <div className="motion-dialog-info">
+            <p className="text-sm text-blue-600 font-medium mb-2">{selected.tag}{selected.status ? ' / ' + selected.status : ''}</p>
+            <h2 id="motion-project-title" className="text-3xl font-bold tracking-tight mb-3 pr-8">{selected.title}</h2>
+            <p className="text-gray-600 leading-relaxed mb-5">{selected.description}</p>
+            <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed text-gray-700 mb-6">{selected.points.map(point => <li key={point}>{point}</li>)}</ul>
+            <a href={selected.externalLink} target="_blank" rel="noopener noreferrer" className="motion-primary motion-press">{selected.status ? 'Open product preview' : 'Open live project'}</a>
+          </div>
+        </div>}
+      </dialog>
     </section>
   );
 };

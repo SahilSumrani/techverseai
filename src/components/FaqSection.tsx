@@ -71,8 +71,8 @@ export const FaqSection: React.FC = () => {
                     <ChevronDown size={20} aria-hidden="true" className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-blue-600' : 'text-gray-500'}`} />
                   </button>
                 </h3>
-                <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!open} className="pb-5 pr-10 pt-1 text-sm leading-relaxed text-gray-600 sm:pb-6 sm:text-base">
-                  {faq.answer}
+                <div id={panelId} role="region" aria-labelledby={buttonId} aria-hidden={!open} data-open={open} className="motion-accordion">
+                  <div><p className="pb-5 pr-10 pt-1 text-sm leading-relaxed text-gray-600 sm:pb-6 sm:text-base">{faq.answer}</p></div>
                 </div>
               </div>
             );

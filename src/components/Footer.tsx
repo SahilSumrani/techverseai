@@ -13,7 +13,7 @@ export const Footer: React.FC = () => (
     <div className="studio-footer-inner">
       <div className="studio-footer-grid">
         <div className="studio-footer-brand">
-          <a href="/" className="studio-footer-name" aria-label="Techverse AI home">Techverse AI</a>
+          <a href="/" className="studio-footer-name" aria-label="Techverse AI home"><img src="/logo.png" alt="Techverse Logo" width="160" height="160" decoding="async" /></a>
           <p>Custom websites, mobile apps, SaaS and AI automation for businesses in Delhi NCR and across India.</p>
           <a className="studio-footer-email" href="mailto:contact@techverseai.tech">contact@techverseai.tech</a>
           <div className="studio-footer-social" aria-label="Social media">

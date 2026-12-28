@@ -58,7 +58,6 @@ export const Footer: React.FC = () => (
 
           <FooterColumn title="Tools">
             <li><FooterLink href="/#services">SaaS products</FooterLink></li>
-            <li><FooterLink href="/#tech-stack">Technology stack</FooterLink></li>
             <li><FooterLink href="/#how-it-works">How it works</FooterLink></li>
             <li><FooterLink href="/contact">Get a project estimate</FooterLink></li>
           </FooterColumn>

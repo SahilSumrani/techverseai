@@ -5,7 +5,6 @@ import { HeroSection } from './components/HeroSection';
 import { ServicesGridSection } from './components/ServicesGridSection';
 import { PortfolioSection } from './components/PortfolioSection';
 import { ProcessSection } from './components/ProcessSection';
-import { TechStackSection } from './components/TechStackSection';
 import { AboutSection } from './components/AboutSection';
 import { TickerBanner } from './components/TickerBanner';
 import { FaqSection } from './components/FaqSection';
@@ -38,7 +37,6 @@ const HomePage: React.FC = () => (
       <ServicesGridSection />
       <PortfolioSection />
       <ProcessSection />
-      <TechStackSection />
       <TickerBanner />
       <FaqSection />
     </main>

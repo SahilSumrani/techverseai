@@ -20,7 +20,7 @@ export const Navbar: React.FC<{ motionPreview?: boolean }> = ({ motionPreview = 
         {motionPreview && <span aria-hidden="true" className="motion-nav-indicator" style={{ transform: `translate(${indicator.left}px,${indicator.top}px)`, width: indicator.width, opacity: indicator.visible ? 1 : 0 }} />}
         <div className="flex justify-center items-center space-x-8">
           <a {...motionProps} className="hover:text-blue-600 font-medium text-base text-gray-800 transition-colors" href="/#services">Services</a>
-          <a {...motionProps} className="hover:text-blue-600 font-medium text-base text-gray-800 transition-colors" href="/#work">Our work</a>
+          <a {...motionProps} className="hover:text-blue-600 font-medium text-base text-gray-800 transition-colors" href="/portfolio">Portfolio</a>
         </div>
         <div className="flex justify-center items-center">
           <a href="/" className="flex items-center justify-center transition-transform hover:scale-105">
@@ -84,7 +84,7 @@ export const Navbar: React.FC<{ motionPreview?: boolean }> = ({ motionPreview = 
         }`}
       >
         <a className="hover:text-blue-600 font-medium text-base" href="/#services" onClick={() => setMobileMenuOpen(false)}>Services</a>
-        <a className="hover:text-blue-600 font-medium text-base" href="/#work" onClick={() => setMobileMenuOpen(false)}>Our work</a>
+        <a className="hover:text-blue-600 font-medium text-base" href="/portfolio" onClick={() => setMobileMenuOpen(false)}>Portfolio</a>
         <a className="hover:text-blue-600 font-medium text-base" href="/about-us" onClick={() => setMobileMenuOpen(false)}>About Us</a>
         <a className="hover:text-blue-600 font-medium text-base" href="/contact" onClick={() => setMobileMenuOpen(false)}>Contact Us</a>
       </div>

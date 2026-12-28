@@ -28,7 +28,7 @@ export const Footer: React.FC = () => (
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 min-[821px]:grid-cols-4 min-[821px]:gap-x-10">
           <div className="space-y-8">
             <FooterColumn title="Techverse AI">
-              <li><FooterLink href="/#work">Work</FooterLink></li>
+              <li><FooterLink href="/portfolio">Work</FooterLink></li>
               <li><FooterLink href="/about-us">About</FooterLink></li>
               <li><FooterLink href="/#services">Services</FooterLink></li>
               <li><FooterLink href="/#faq">FAQs</FooterLink></li>

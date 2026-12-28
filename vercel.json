@@ -85,6 +85,7 @@
   "rewrites": [
     { "source": "/prebuilt", "destination": "/prebuilt/index.html" },
     { "source": "/customized", "destination": "/customized/index.html" },
+    { "source": "/portfolio", "destination": "/portfolio/index.html" },
     { "source": "/contact", "destination": "/contact/index.html" },
     { "source": "/book-a-call", "destination": "/book-a-call/index.html" },
     { "source": "/terms", "destination": "/terms/index.html" },

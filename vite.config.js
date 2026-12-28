@@ -14,7 +14,7 @@ function canonicalRedirect(req, res, next) {
     }
     var requestUrl = req.url || "/";
     var path = requestUrl.split("?")[0];
-    if (["/prebuilt", "/customized", "/contact", "/terms", "/about-us", "/privacy", "/refund", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india"].includes(path)) {
+    if (["/prebuilt", "/customized", "/portfolio", "/contact", "/terms", "/about-us", "/privacy", "/refund", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india"].includes(path)) {
         req.url = "".concat(path, "/").concat(requestUrl.slice(path.length));
     }
     next();

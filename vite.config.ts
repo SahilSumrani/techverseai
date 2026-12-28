@@ -15,7 +15,7 @@ function canonicalRedirect(req: import("node:http").IncomingMessage, res: import
   }
   const requestUrl = req.url || "/";
   const path = requestUrl.split("?")[0];
-  if (["/prebuilt", "/customized", "/contact", "/terms", "/about-us", "/privacy", "/refund", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india"].includes(path)) {
+  if (["/prebuilt", "/customized", "/portfolio", "/contact", "/terms", "/about-us", "/privacy", "/refund", "/website-development-company-delhi", "/website-development-cost-delhi", "/mobile-app-development-company-delhi", "/shopify-development-company-delhi", "/flutter-app-development-company-india", "/ai-chatbot-development-company-india", "/saas-development-company-india", "/app-development-cost-india"].includes(path)) {
     req.url = `${path}/${requestUrl.slice(path.length)}`;
   }
   next();

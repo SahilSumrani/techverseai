@@ -12,6 +12,7 @@ import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 
 // Dynamic Page imports for Code Splitting (Reduces Unused JS by ~45%)
+const PortfolioPage = lazy(() => import('./components/PortfolioPage').then(m => ({ default: m.PortfolioPage })));
 const CustomizedPage = lazy(() => import('./components/CustomizedPage').then(m => ({ default: m.CustomizedPage })));
 const PrebuiltPage = lazy(() => import('./components/PrebuiltPage').then(m => ({ default: m.PrebuiltPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
@@ -72,6 +73,8 @@ export const App: React.FC = () => {
     const updateTitle = (path: string) => {
       if (path === '/prebuilt') {
         document.title = 'Prebuilt SaaS Delivery in 48–72 Hours | Techverse AI';
+      } else if (path === '/portfolio' || path === '/portfolio/') {
+        document.title = 'Portfolio | Techverse AI';
       } else if (path === '/customized') {
         document.title = 'Custom Web and App Development | Techverse AI';
       } else if (path === '/about-us') {
@@ -139,6 +142,7 @@ export const App: React.FC = () => {
     if (pathname === '/terms') return <TermsPage />;
     if (pathname === '/privacy') return <PrivacyPage />;
     if (pathname === '/refund') return <RefundPage />;
+    if (pathname === '/portfolio' || pathname === '/portfolio/') return <PortfolioPage />;
     if (pathname === '/customized') return <CustomizedPage />;
     if (pathname === '/prebuilt') return <PrebuiltPage />;
     if (pathname === '/contact') return <ContactPage />;

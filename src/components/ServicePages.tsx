@@ -54,18 +54,68 @@ function BrandGallery(){
  const {open,modal}=useArtPreview();
  return <section className="service-work service-brand-collection" aria-labelledby="brand-work-heading"><h2 id="brand-work-heading">Selected branding work</h2><p className="service-subcopy">Visual identity, packaging and motion design.</p><div className="service-brand-grid">{brandWorks.map(p=><figure className={p.name==='Break'?'brand-portrait':p.name==='Motion mark'?'brand-motion':''} key={p.name}>{p.name==='Motion mark'?<video controls muted playsInline preload="metadata" poster={'/service-work/'+p.file} aria-label="Motion identity video" width={p.w} height={p.h}><source src="/service-work/motion-mark.mp4" type="video/mp4"/></video>:<button type="button" aria-label={'Enlarge '+p.name} onClick={e=>open(e,{name:p.name,src:'/service-work/'+p.file,alt:p.alt,description:p.kind})}><img src={'/service-work/'+p.file} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async"/></button>}<figcaption><b>{p.name}</b><span>{p.kind}</span></figcaption></figure>)}</div>{modal}</section>
 }
-const groups=[
- {id:'development',label:'Development',description:'Websites, apps and software products.',items:[['website-development-company-delhi','Website & web app development'],['mobile-app-development-company-delhi','Mobile app development'],['flutter-app-development-company-india','Flutter development'],['shopify-development-company-delhi','Ecommerce & Shopify'],['saas-development-company-india','SaaS & MVP development'],['prebuilt','Prebuilt SaaS']]},
- {id:'ai',label:'AI & Automation',description:'Intelligent interfaces and connected business workflows.',items:[['ai-chatbot-development-company-india','AI chatbot development'],['ai-agent-development-company-india','AI agents & voice automation'],['ai-automation-agency-india','Business workflow automation']]},
- {id:'design',label:'Design & Growth',description:'Brand, product experience and search visibility.',items:[['ui-ux-design-services','UI/UX design'],['brand-identity-design-services','Brand identity'],['seo-ai-search-optimization','SEO & AI search optimization']]},
- {id:'cost',label:'Cost Guides',description:'Understand scope and plan your project budget.',items:[['website-development-cost-delhi','Website development cost'],['app-development-cost-india','App development cost']]}
+type DirectoryItem={slug:string;label:string;copy:string;points:string[];art?:'web'|'shop'|'agent'|'design'|'brand'};
+const development:DirectoryItem[]=[
+ {slug:'website-development-company-delhi',label:'Full Stack Development',copy:'Responsive websites and custom web applications built around your business.',points:['Custom web apps and portals','Business websites','Dashboards and integrations'],art:'web'},
+ {slug:'mobile-app-development-company-delhi',label:'Mobile Apps',copy:'Android and iOS experiences designed for everyday use.',points:['React Native and Flutter','Native and cross-platform products']},
+ {slug:'saas-development-company-india',label:'Custom SaaS & APIs',copy:'Scalable products, dashboards and integrations for new and growing teams.',points:['SaaS platforms','Custom MVPs and APIs']},
+ {slug:'shopify-development-company-delhi',label:'Ecommerce Platforms',copy:'Online stores that bring the product, brand and checkout experience together.',points:['Shopify and custom storefronts','Product catalogues','Payment and order workflows'],art:'shop'}
 ];
+const ai:DirectoryItem[]=[
+ {slug:'ai-agent-development-company-india',label:'AI Agents & Voice Automation',copy:'Build purposeful assistants that help customers and teams complete everyday tasks.',points:['Voice assistant interfaces','Task-specific AI agents','Human handover'],art:'agent'},
+ {slug:'ai-chatbot-development-company-india',label:'AI Chatbots',copy:'Conversational interfaces for customer support, lead capture and business information.',points:['Website chatbots','Knowledge-based assistants']},
+ {slug:'ai-automation-agency-india',label:'Business Workflow Automation',copy:'Connect your tools and reduce repetitive steps with scoped workflows.',points:['CRM and tool integrations','Approvals and automation']}
+];
+const design:DirectoryItem[]=[
+ {slug:'ui-ux-design-services',label:'UI/UX Design',copy:'Thoughtful digital experiences, from user journeys to the final interface.',points:['Wireframes and prototypes','Web and mobile interfaces','Reusable design components'],art:'design'},
+ {slug:'brand-identity-design-services',label:'Branding & Visual Identity',copy:'Build a consistent visual signature for your business and its products.',points:['Logo and identity systems','Packaging and digital creatives'],art:'brand'},
+ {slug:'seo-ai-search-optimization',label:'SEO & AI Search',copy:'Make your website easier to discover and understand across search engines and AI answers.',points:['Technical SEO','Content and search optimization']}
+];
+function ServiceIllustration({type}:{type:NonNullable<DirectoryItem['art']>}){
+ if(type==='brand')return <div className="service-bento-brand-art" aria-hidden="true"><img src="/service-work/hatch.webp" alt="" width={1400} height={1050} loading="lazy"/><img src="/service-work/seetech.webp" alt="" width={1400} height={1050} loading="lazy"/></div>;
+ return <svg className="service-bento-art" viewBox="0 0 270 160" fill="none" aria-hidden="true">
+ <ellipse cx="135" cy="137" rx="108" ry="12" fill="#dce4f1" opacity=".6"/>
+ <g stroke="#17233d" strokeWidth="1.4" strokeLinejoin="round">
+ {type==='web'?<>
+ <path d="M38 37 166 18 224 45 96 65Z" fill="#d7e8ff"/><path d="M38 37v78l58 27V65Z" fill="#b9d4fb"/><path d="M96 65 224 45v78L96 142Z" fill="#fff"/>
+ <path d="m96 80 128-20v-15L96 65Z" fill="#e9eff9"/><circle cx="107" cy="70" r="2" fill="#2563eb"/><circle cx="114" cy="69" r="2" fill="#8194b5"/>
+ <path d="m108 90 48-7v35l-48 7Z" fill="#2563eb"/><path d="m164 81 47-7v11l-47 7Z" fill="#dbeafe"/><path d="m164 100 47-7m-47 13 38-6m-38 13 47-7" stroke="#8295b2" strokeLinecap="round"/>
+ <path d="M15 76 61 68l24 12-46 8Z" fill="#fff"/><path d="M39 88 85 80v43l-46 8Z" fill="#dbeafe"/><path d="M15 76v43l24 12V88Z" fill="#adcaf6"/><path d="m47 97 29-5m-29 13 22-4m-22 13 29-5" stroke="#2563eb" strokeLinecap="round"/>
+ </>:type==='shop'?<>
+ <path d="M46 29 179 15l45 25-133 14Z" fill="#e8f0fc"/><path d="M46 29v88l45 26V54Z" fill="#c1d6f6"/><path d="M91 54 224 40v88L91 143Z" fill="#fff"/><path d="m91 68 133-14V40L91 54Z" fill="#dbeafe"/>
+ <path d="m104 77 47-5v38l-47 5Z" fill="#dceaff"/><path d="m159 71 51-6v38l-51 6Z" fill="#f1f5f9"/><path d="m114 86 26-3-4 20-18 2Z" fill="#2563eb"/><path d="m122 86 1-5 7-1 2 5" stroke="#17233d"/>
+ <path d="m169 79 30-3m-30 10 20-2m-20 9 30-3" stroke="#7386a4" strokeLinecap="round"/>
+ <path d="m106 122 37-4v7l-37 4Zm57-7 40-4v7l-40 4Z" fill="#2563eb"/>
+ <path d="m10 83 36-4 28 15-36 4Z" fill="#fff"/><path d="M38 98 74 94v33l-36 4Z" fill="#dbeafe"/><path d="M10 83v33l28 15V98Z" fill="#9fbff0"/>
+ </>:type==='agent'?<>
+ <rect x="47" y="20" width="175" height="115" rx="16" fill="#fff"/><path d="M47 47h175" stroke="#d2dcec"/><circle cx="64" cy="33" r="7" fill="#2563eb"/><path d="M77 32h49" stroke="#8ca4ce" strokeLinecap="round"/><rect x="63" y="59" width="112" height="22" rx="8" fill="#e8f1ff" stroke="#d2dcec"/><rect x="110" y="90" width="97" height="22" rx="8" fill="#2563eb" stroke="#2563eb"/><path d="M32 76v15m-8-20v25m-8-16v7m219-9v17m8-26v35m8-24v13" stroke="#2563eb" strokeWidth="3" strokeLinecap="round"/>
+ </>:<>
+ <path d="m33 37 125-17 60 25L93 62Z" fill="#dbeafe"/><path d="M33 37v78l60 24V62Z" fill="#b9d4fb"/><path d="m93 62 125-17v78L93 139Z" fill="#fff"/>
+ <path d="m102 72 48-6v46l-48 6Z" fill="#e1ecff"/><path d="m158 64 48-6v18l-48 7Z" fill="#2563eb"/><path d="m158 92 48-7v24l-48 7Z" fill="#b9d4fb"/><path d="m113 84 25-4m-25 13 25-4m-25 14 17-3" stroke="#2563eb" strokeLinecap="round"/>
+ <rect x="12" y="22" width="38" height="57" rx="6" fill="#fff"/><path d="M21 32h20v14H21z" fill="#2563eb"/><path d="M21 54h20m-20 7h15m-15 7h20" stroke="#8395b3" strokeLinecap="round"/>
+ </>}
+ </g></svg>
+}
+function BentoCard({item}:{item:DirectoryItem}){
+ const service=services.find(s=>s.slug===item.slug);
+ return <a className={'service-index-row service-bento-card'+(item.art?' has-art':'')} href={'/'+item.slug+'/'} aria-label={'Explore '+(service?.kw||item.label)}>
+ {item.art&&<ServiceIllustration type={item.art}/>}<div><h4>{item.label}</h4><p>{item.copy}</p>{item.points.length>0&&<ul>{item.points.map(point=><li key={point}>{point}</li>)}</ul>}</div>
+ </a>
+}
+function CompactService({slug,label}:{slug:string;label:string}){
+ const service=services.find(s=>s.slug===slug);
+ return <a className="service-index-row service-bento-extra" href={slug==='prebuilt'?'/prebuilt':'/'+slug+'/'} aria-label={'Explore '+(service?.kw||label)}><span>{label}</span><ArrowUpRight size={17} aria-hidden="true"/></a>
+}
 function ServiceDirectory(){
  const [active,setActive]=useState('all');
- return <section className="service-directory service-index" aria-labelledby="service-index-heading">
- <div className="service-index-title"><h2 id="service-index-heading">Explore our services</h2><span>Find the right expertise for your project.</span></div>
- <div className="service-index-tabs" role="group" aria-label="Filter services">{[{id:'all',label:'All services'},...groups].map(g=><button type="button" key={g.id} aria-pressed={active===g.id} onClick={()=>setActive(g.id)}>{g.label}</button>)}</div>
- <div className="service-index-groups">{groups.filter(g=>active==='all'||active===g.id).map(g=><section className="service-index-group" key={g.id}><div className="service-index-group-label"><h3>{g.label}</h3><p>{g.description}</p></div><div className="service-index-rows">{g.items.map(([slug,label])=>{const s=services.find(x=>x.slug===slug),href=slug==='prebuilt'?'/prebuilt':'/'+slug+'/';return <a className="service-index-row" key={slug} href={href} aria-label={'Explore '+(s?.kw||'prebuilt SaaS')}><div><h4>{label}</h4><p>{s?.desc||'Ready-to-customize products, with delivery scope agreed before work starts.'}</p></div><ArrowUpRight size={19} aria-hidden="true"/></a>})}</div></section>)}</div>
+ const options=[{id:'all',label:'All services'},{id:'development',label:'Development'},{id:'ai',label:'AI & Automation'},{id:'design',label:'Design & Growth'},{id:'cost',label:'Cost Guides'}];
+ const visible=(id:string)=>active==='all'||active===id;
+ return <section className="service-directory service-bento-index" aria-label="Explore our services">
+ <div className="service-index-tabs bento-tabs" role="group" aria-label="Filter services">{options.map(g=><button type="button" key={g.id} aria-pressed={active===g.id} onClick={()=>setActive(g.id)}>{g.label}</button>)}</div>
+ {visible('development')&&<section className="service-bento-section"><div className="bento-heading"><h2 id="service-index-heading">Development</h2><p>Build websites, apps and software products around the way your business works.</p></div><div className="service-bento-grid development-bento">{development.map(item=><BentoCard key={item.slug} item={item}/>)}</div><div className="bento-extra-links"><CompactService slug="flutter-app-development-company-india" label="Flutter development"/><CompactService slug="prebuilt" label="Prebuilt SaaS"/></div></section>}
+ {visible('ai')&&<section className="service-bento-section"><div className="bento-heading"><h2>AI & Automation</h2><p>Intelligent interfaces and connected workflows for everyday business tasks.</p></div><div className="service-bento-grid three-bento">{ai.map(item=><BentoCard key={item.slug} item={item}/>)}</div></section>}
+ {visible('design')&&<section className="service-bento-section"><div className="bento-heading"><h2>Design & Growth</h2><p>Make your brand and digital products easier to recognize, use and discover.</p></div><div className="service-bento-grid three-bento">{design.map(item=><BentoCard key={item.slug} item={item}/>)}</div></section>}
+ {visible('cost')&&<section className="service-bento-section bento-cost"><div className="bento-heading"><h2>Cost Guides</h2><p>Understand scope and plan your development budget.</p></div><div className="bento-extra-links"><CompactService slug="website-development-cost-delhi" label="Website development cost"/><CompactService slug="app-development-cost-india" label="App development cost"/></div></section>}
  </section>
 }
 function Demo({slug}:{slug:string}){

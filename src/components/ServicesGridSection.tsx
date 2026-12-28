@@ -40,11 +40,13 @@ const primaryServices: PrimaryService[] = [
   }
 ];
 
-const secondaryServicesRow1: SecondaryService[] = [
-  {
-    title: 'AI Software & Chatbots',
-    description: 'AI software and AI chatbot development, with project capabilities confirmed during scoping.'
-  },
+const secondaryServices: SecondaryService[] = [
+  { title: 'AI Agents & Voice Automation', description: 'Intelligent calling agents, customer support assistants and appointment-booking workflows tailored to your business.' },
+  { title: 'Business Workflow Automation', description: 'Automate repetitive tasks and connect your CRM, internal tools and business processes through practical integrations.' },
+  { title: 'Custom SaaS & MVP Development', description: 'Build your product from idea to launch with custom SaaS platforms, dashboards and scalable MVPs.' },
+  { title: 'UI/UX Design', description: 'User research, wireframes, design systems and polished interfaces for web and mobile products.' },
+  { title: 'SEO & AI Search Optimization', description: 'Technical SEO, useful content and answer-focused optimization to improve discoverability across search and AI platforms.' },
+  { title: 'AI Software & Chatbots', description: 'AI software and AI chatbot development, with project capabilities confirmed during scoping.' },
   { title: 'Branding', description: 'Brand identity work for businesses and digital products.' }
 ];
 
@@ -99,9 +101,9 @@ export const ServicesGridSection: React.FC = () => {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {secondaryServicesRow1.map((card, idx) => (
-                <div key={idx} className="service-card bg-white border-2 border-white rounded-[16px] px-6 sm:px-8 py-7 flex flex-col gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+              {secondaryServices.map((card, idx) => (
+                <div key={card.title} className={`service-card bg-white border-2 border-white rounded-[16px] px-6 sm:px-8 py-7 flex flex-col gap-2 ${idx < 2 || idx >= 5 ? "lg:col-span-3" : "lg:col-span-2"}`}>
                   <h3 className="text-[20px] font-semibold leading-[1.2] text-black">{card.title}</h3>
                   <p className="text-[14px] leading-[1.4] text-[#353535]">{card.description}</p>
                   {idx === 0 && <AgentPreview />}

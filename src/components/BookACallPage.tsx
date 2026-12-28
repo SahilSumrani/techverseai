@@ -88,7 +88,7 @@ const CalendlyPanel: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) 
         setFailed(false);
       }
       if (calendlyEvent === 'calendly.event_scheduled') {
-        (window as Window & { dataLayer?: Array<Record<string, string>> }).dataLayer?.push({ event: 'discovery_call_booked', page_location: window.location.pathname });
+        document.dispatchEvent(new CustomEvent('techverse:analytics', { detail: 'discovery_call_booked' }));
       }
     };
     const revealWidget = () => {

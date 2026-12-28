@@ -12,7 +12,7 @@ export const ContactPage:React.FC=()=>{
   e.preventDefault();if(pending)return;
   if(Object.values(formData).some(v=>!v.trim())||formData.phone.trim().length<7){setErrorMessage('Please complete all fields with a valid contact number.');return;}
   setPending(true);setErrorMessage('');
-  try{await saveQuery({...formData,source:'Contact Us Page'});(window as Window & {dataLayer?:unknown[]}).dataLayer?.push({event:'enquiry_form_submit',page_location:window.location.pathname});setSubmitted(true)}
+  try{await saveQuery({...formData,source:'Contact Us Page'});document.dispatchEvent(new CustomEvent('techverse:analytics',{detail:'enquiry_form_submit'}));setSubmitted(true)}
   catch(error){console.error('Could not submit the contact inquiry:',error);setErrorMessage('Your inquiry could not be submitted. Please try again or contact us by email.')}
   finally{setPending(false)}
  };

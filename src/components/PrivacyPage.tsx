@@ -13,7 +13,7 @@ export const PrivacyPage: React.FC = () => {
         <div className="max-w-4xl mx-auto">
           <div className="mb-12 border-b border-gray-200 pb-8">
             <h1 className="text-4xl md:text-5xl font-medium text-black mb-4 tracking-tight">Privacy Policy</h1>
-            <p className="text-gray-500 text-base sm:text-lg">Last updated: September 4, 2026</p>
+            <p className="text-gray-500 text-base sm:text-lg">Last updated: December 28, 2026</p>
           </div>
 
           <div className="space-y-12 text-gray-700 leading-relaxed font-poppins text-sm sm:text-base">
@@ -34,12 +34,17 @@ export const PrivacyPage: React.FC = () => {
             <section>
               <h2 className="text-2xl font-medium text-black mb-4" style={{ fontFamily: 'Matter, sans-serif' }}>3. Data Protection &amp; Security</h2>
               <p className="mb-4">
-                We implement industry-standard encryption and security measures to maintain the safety of your personal data. We do not sell, trade, or share your personal information with third parties.
+                We implement industry-standard encryption and security measures to maintain the safety of your personal data. We do not sell personal information. We use service providers to operate the website, including Google Analytics only when you allow optional analytics.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-medium text-black mb-4" style={{ fontFamily: 'Matter, sans-serif' }}>4. Contact Us</h2>
+              <h2 id="analytics-preferences" className="text-2xl font-medium text-black mb-4" style={{ fontFamily: 'Matter, sans-serif' }}>4. Optional Website Analytics</h2>
+              <p className="mb-4">With your consent, Google Analytics uses cookies and device and browsing information to measure visits, traffic sources and interactions, including enquiry and booking events. We do not send your contact form contents, email address or phone number to Google Analytics. You can decline or change your choice at any time without losing access to the website. Learn more about <a className="underline" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services</a>.</p>
+              <button type="button" data-analytics-preferences className="border border-gray-400 rounded-lg py-2 px-4 text-black">Manage analytics preferences</button>
+            </section>
+            <section>
+              <h2 className="text-2xl font-medium text-black mb-4" style={{ fontFamily: 'Matter, sans-serif' }}>5. Contact Us</h2>
               <p className="mb-4">
                 If you have any questions regarding this Privacy Policy, please contact us at:
               </p>

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Navbar } from './Navbar';
-import { TickerBanner } from './TickerBanner';
 import { Footer } from './Footer';
 import { FloatingActions } from './FloatingActions';
 
@@ -15,11 +14,11 @@ export const CustomizedPage: React.FC = () => {
       <FloatingActions />
 
       {/* Hero Container */}
-      <div className="relative w-full flex flex-col bg-no-repeat bg-center bg-cover min-h-[70vh] sm:min-h-[75vh] md:min-h-screen" style={{ backgroundImage: "url('/common/Bg2.png')" }}>
+      <div className="relative w-full flex flex-col bg-no-repeat bg-center bg-cover" style={{ backgroundImage: "url('/common/Bg2.png')" }}>
         <Navbar />
 
-        <div className="flex-1 flex flex-col justify-start pt-12 md:justify-center md:pt-0">
-          <section className="flex flex-1 items-start md:items-center justify-start md:justify-center text-center px-4 sm:px-6 pt-12 sm:pt-14 md:pt-0 h-[70vh] sm:h-[75vh] md:h-screen">
+        <div className="flex flex-col justify-center">
+          <section className="customized-hero flex items-center justify-center text-center px-4 sm:px-6 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20">
             <div className="w-full">
               <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl text-gray-900 leading-snug sm:leading-tight font-medium" style={{ fontFamily: 'Matter, sans-serif' }}>
                 Customized Development <br />From Scratch
@@ -31,24 +30,19 @@ export const CustomizedPage: React.FC = () => {
           </section>
         </div>
 
-        {/* Floating Side Objects */}
-        <img src="/common/object1.png" alt="Left Object" className="absolute top-20 left-2 w-14 sm:w-18 md:top-48 md:left-0 md:w-48 lg:top-48 lg:left-0 lg:w-64 float-animation pointer-events-none z-20" />
-        <img src="/common/object2.png" alt="Right Object" className="absolute top-20 right-2 w-14 sm:w-18 md:top-20 md:right-0 md:w-48 lg:top-20 lg:right-0 lg:w-64 float-animation pointer-events-none z-20" />
-
-        <TickerBanner />
       </div>
 
       {/* Projects Section */}
-      <div className="w-full flex flex-col items-center text-center my-16 px-6">
+      <div className="w-full flex flex-col items-center text-center mt-9 mb-16 px-6 sm:mt-12">
         <div className="px-6 py-2 bg-white shadow-md rounded-full text-gray-600 text-sm font-medium border border-gray-100" style={{ fontFamily: 'Matter, sans-serif' }}>
           Projects
         </div>
-        <h2 className="mt-6 text-center text-gray-900 text-3xl sm:text-5xl font-medium" style={{ fontFamily: 'Matter, sans-serif' }}>
+        <h2 className="mt-4 text-center text-gray-900 text-3xl sm:text-5xl font-medium" style={{ fontFamily: 'Matter, sans-serif' }}>
           Our Top Projects
         </h2>
 
         {/* Tabs */}
-        <div className="flex flex-wrap justify-center gap-3 mt-8" style={{ fontFamily: 'Matter, sans-serif' }}>
+        <div className="flex flex-wrap justify-center gap-3 mt-6" style={{ fontFamily: 'Matter, sans-serif' }}>
           {([['all', 'All projects'], ['websites', 'Websites'], ['applications', 'Applications']] as const).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={activeTab === value} onClick={() => setActiveTab(value)}
               className={`px-4 sm:px-6 py-2 rounded-xl transition-all duration-300 transform ${activeTab === value
@@ -60,7 +54,7 @@ export const CustomizedPage: React.FC = () => {
         </div>
 
         {/* Project List */}
-        <section className="mt-16 w-full max-w-7xl mx-auto px-4 md:px-12 space-y-20">
+        <section className="mt-10 w-full max-w-7xl mx-auto px-4 md:px-12 space-y-14 md:space-y-16">
           {projects.map((project, idx) => (
             <div key={project.title} className="grid md:grid-cols-2 gap-12 items-center px-2 md:px-6">
               <div className={`flex justify-center p-4 rounded-2xl bg-gray-100 shadow-md ${idx % 2 === 0 ? 'md:order-1' : 'md:order-2'}`}>

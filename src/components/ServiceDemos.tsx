@@ -3,6 +3,7 @@ import {AudioLines, Check, ChevronRight, Mic, Play, RotateCcw, Search} from 'luc
 import {VoiceBeam} from 'voice-glow';
 import {ThinkingOrb} from 'thinking-orbs';
 import {VoiceRing} from 'voice-ring';
+// Original demo inspired by Transitions.dev Voice Assistant Card; MIT UI libraries: voice-glow, thinking-orbs, voice-ring.
 
 export function VoiceAssistantDemo({voiceMode=false}:{voiceMode?:boolean}){
   const [stage,setStage]=useState<'idle'|'listening'|'thinking'|'speaking'|'answered'>('idle');
@@ -34,7 +35,7 @@ export function VoiceAssistantDemo({voiceMode=false}:{voiceMode?:boolean}){
       <button type="button" onClick={stage==='listening'||stage==='thinking'||stage==='speaking'?reset:run} className="service-voice-button" aria-label={stage==='listening'||stage==='thinking'||stage==='speaking'?'Stop sample':'Play sample conversation'}>{stage==='listening'?<AudioLines/>:stage==='thinking'?<RotateCcw/>:stage==='answered'?<Play size={20}/>:<Mic size={22}/>}</button>
     </div>
   </div>;
-  return <div className="service-demo voice-demo"><div className="service-demo-copy"><span className="service-demo-kicker">Interactive concept</span><h3>Voice conversations, designed for people.</h3><p>See how a voice agent can display listening, a transcript, processing and a reply. This sample runs locally and never accesses your microphone or sends data.</p>{voiceMode&&<div className="service-voice-scenarios" role="group" aria-label="Choose a sample conversation">{scenarios.map((x,i)=><button key={x.label} type="button" aria-pressed={scenario===i} onClick={()=>{reset();setScenario(i)}}>{x.label}</button>)}</div>}<p className="service-demo-credit">Interface inspired by <a href="https://transitions.dev/studio.html?id=c85AR0dBjUE" target="_blank" rel="noopener noreferrer">Transitions.dev's Voice Assistant Card</a>, with <a href="https://libraries.dev/voice" target="_blank" rel="noopener noreferrer">Voice Glow</a> and <a href="https://libraries.dev/orbs" target="_blank" rel="noopener noreferrer">Thinking Orbs</a>{voiceMode&&<> and <a href="https://libraries.dev/voice-ring" target="_blank" rel="noopener noreferrer">Voice Ring</a></>}.</p></div>
+  return <div className="service-demo voice-demo"><div className="service-demo-copy"><span className="service-demo-kicker">Interactive concept</span><h3>Voice conversations, designed for people.</h3><p>See how a voice agent can display listening, a transcript, processing and a reply. This sample runs locally and never accesses your microphone or sends data.</p>{voiceMode&&<div className="service-voice-scenarios" role="group" aria-label="Choose a sample conversation">{scenarios.map((x,i)=><button key={x.label} type="button" aria-pressed={scenario===i} onClick={()=>{reset();setScenario(i)}}>{x.label}</button>)}</div>}</div>
     <div className="service-voice-stage">{voiceMode?content:mounted?<VoiceBeam level={stage==='listening'?0.75:stage==='thinking'?0.18:0.08} colorVariant="ocean" theme="light" strength={0.65}>{content}</VoiceBeam>:content}</div>
   </div>
 }

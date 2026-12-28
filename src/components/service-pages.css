@@ -33,3 +33,48 @@
 @media(max-width:600px){.service-bento-index{padding:12px 0 24px}.service-bento-section{padding:20px 0 28px}.bento-heading{margin-bottom:18px}.bento-heading p{font-size:14px}.service-bento-grid,.development-bento,.three-bento{grid-template-columns:1fr;gap:12px}.service-bento-index .service-bento-card,.service-bento-index .service-bento-card:hover{padding:20px;gap:12px;border-radius:13px}.service-bento-card h4{font-size:21px!important}.service-bento-art,.development-bento .service-bento-art{height:132px}.service-bento-brand-art{min-height:110px}.bento-extra-links{margin-top:14px}.service-bento-index .bento-tabs{margin-bottom:14px;gap:6px 18px;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.service-bento-index .service-bento-card,.service-bento-index .service-bento-extra{transition:none}}
 .service-ring-panel{display:grid;justify-items:center;padding:10px 14px 4px;border-bottom:1px solid #edf0f4}.service-ring-visual{display:grid;place-items:center;width:164px;height:164px}.service-ring-static{width:96px;height:96px;border:7px solid #cdddfa;border-radius:50%}.service-ring-caption{color:#526174;font-size:13px;font-weight:600;padding-bottom:10px}.service-voice-scenarios{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.service-voice-scenarios button{font-size:13px;line-height:1.4;padding:10px 13px;background:#fff;border:1px solid #d8dfe9;border-radius:8px;color:#334155;min-height:42px}.service-voice-scenarios button[aria-pressed=true]{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}.service-voice-stage .service-ring-panel+.service-voice-thread{min-height:130px}
+/* Keep portfolio previews compact even when a service has only one project. */
+.service-editorial-work .service-work-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));justify-content:start}.service-editorial-work .service-work-grid article{width:100%;max-width:420px;justify-self:start}
+@media(max-width:640px){.service-editorial-work .service-work-grid{grid-template-columns:1fr}.service-editorial-work .service-work-grid article{max-width:100%}}
+/* Project-led service visuals: original work and clearly labelled interface concepts. */
+.service-bento-index .service-bento-card,.service-bento-index .service-bento-card:hover{padding:14px;gap:0;justify-content:flex-start;overflow:hidden}
+.service-bento-copy{padding:18px 9px 12px;width:100%}
+.service-visual{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;aspect-ratio:16/10;overflow:hidden;border-radius:10px;background:#eef1f5}
+.service-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.service-visual.visual-concept{padding:13px 14px 26px;background:#eef1f5}
+.service-visual.visual-concept img{object-fit:contain;filter:drop-shadow(0 5px 10px #14213515)}
+.service-visual.visual-brand{gap:8px;padding:12px;background:#f5f2f4}
+.service-visual.visual-brand img{width:calc(50% - 4px);height:auto;object-fit:contain;border-radius:6px}
+.service-visual-note{position:absolute;bottom:7px;left:12px;font-size:11px;color:#475569;line-height:1.3}
+.development-bento .service-bento-card:nth-child(1) .service-visual,.development-bento .service-bento-card:nth-child(4) .service-visual{aspect-ratio:1/1;flex:1;max-height:480px}
+.development-bento .service-bento-card:nth-child(2) .service-visual,.development-bento .service-bento-card:nth-child(3) .service-visual{aspect-ratio:2.4/1}
+.development-bento .service-bento-card:nth-child(2) .service-bento-copy,.development-bento .service-bento-card:nth-child(3) .service-bento-copy{padding-top:13px}
+.development-bento .service-bento-card:nth-child(1) .service-visual img,.development-bento .service-bento-card:nth-child(4) .service-visual img{object-fit:contain}
+.service-more summary,.service-faq summary{list-style:none;position:relative;display:block;padding:3px 38px;line-height:1.5}
+.service-more summary::-webkit-details-marker,.service-faq summary::-webkit-details-marker{display:none}
+.service-more summary::marker,.service-faq summary::marker{content:""}
+.service-more summary::after,.service-faq summary::after{content:"";position:absolute;right:10px;top:50%;width:10px;height:10px;border-right:2px solid #667085;border-bottom:2px solid #667085;transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.service-more details[open] summary::after,.service-faq details[open] summary::after{transform:translateY(-25%) rotate(225deg);border-color:#2563eb}
+.service-more details[open] summary,.service-faq details[open] summary{color:#1d4ed8}
+.service-more summary{padding-left:0}
+.service-faq{max-width:850px;margin-inline:auto;text-align:center}
+.service-faq h2{text-align:center;margin-bottom:24px}
+.service-faq details{padding:16px 0}
+.service-faq details p{margin:0 auto;padding:12px 30px 8px;max-width:720px;line-height:1.7}
+.service-related .related-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px}
+.service-related .related-heading h2{margin:0}
+.service-related .related-all{font-size:14px;color:#1d4ed8;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.service-related .related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.service-related .related-card{display:flex;flex-direction:column;gap:0;padding:10px;border:1px solid #e2e8f0;border-radius:13px;background:white;color:#111827;text-decoration:none;overflow:hidden;transition:border-color .15s}
+.service-related .related-card:hover{border-color:#94b3ed}
+.related-card .service-visual{aspect-ratio:16/9;max-height:180px;border-radius:7px}
+.related-card .related-card-copy{padding:13px 7px 8px}
+.related-card h3{font-size:18px;line-height:1.3;letter-spacing:-.015em;margin:0 0 7px;font-weight:650;color:#111827}
+.related-card p{font-size:13px;line-height:1.5;color:#526174;margin:0}
+@media(max-width:850px){.development-bento .service-bento-card:nth-child(n) .service-visual{aspect-ratio:16/10;flex:none;max-height:none}.service-related .related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.service-bento-index .service-bento-card,.service-bento-index .service-bento-card:hover{padding:10px;gap:0}.service-bento-copy{padding:14px 8px 10px}.service-related .related-grid{grid-template-columns:1fr;gap:12px}.service-related .related-heading{align-items:flex-start;flex-direction:column;gap:8px}.service-faq details p{padding-inline:8px}.service-faq summary{font-size:16px;padding-inline:26px}.service-faq summary::after{right:5px}.service-related .related-card{display:grid;grid-template-columns:114px minmax(0,1fr);align-items:center;gap:10px}.related-card .service-visual{aspect-ratio:1/1;max-height:125px}.related-card .service-visual-note{display:none}.related-card .related-card-copy{padding:3px 0}.related-card h3{font-size:16px}.related-card p{font-size:12px}.related-card .visual-concept{padding:5px}}
+@media(prefers-reduced-motion:reduce){.service-faq summary::after,.service-more summary::after,.service-related .related-card{transition:none}}
+/* Keep mockups cleanly framed and related descriptions easy to scan. */
+.development-bento .service-bento-card:nth-child(1) .service-visual,.development-bento .service-bento-card:nth-child(4) .service-visual{flex:0 0 auto;max-height:none;aspect-ratio:1;background:#fff}
+.related-card p,.service-visual-note{font-weight:400}
+@media(max-width:850px){.development-bento .service-bento-card:nth-child(1) .service-visual,.development-bento .service-bento-card:nth-child(4) .service-visual{aspect-ratio:16/10}}

@@ -73,35 +73,44 @@ const design:DirectoryItem[]=[
  {slug:'brand-identity-design-services',label:'Branding & Visual Identity',copy:'Build a consistent visual signature for your business and its products.',points:['Logo and identity systems','Packaging and digital creatives'],art:'brand'},
  {slug:'seo-ai-search-optimization',label:'SEO & AI Search',copy:'Make your website easier to discover and understand across search engines and AI answers.',points:['Technical SEO','Content and search optimization']}
 ];
-function ServiceIllustration({type}:{type:NonNullable<DirectoryItem['art']>}){
- if(type==='brand')return <div className="service-bento-brand-art" aria-hidden="true"><img src="/service-work/hatch.webp" alt="" width={1400} height={1050} loading="lazy"/><img src="/service-work/seetech.webp" alt="" width={1400} height={1050} loading="lazy"/></div>;
- return <svg className="service-bento-art" viewBox="0 0 270 160" fill="none" aria-hidden="true">
- <ellipse cx="135" cy="137" rx="108" ry="12" fill="#dce4f1" opacity=".6"/>
- <g stroke="#17233d" strokeWidth="1.4" strokeLinejoin="round">
- {type==='web'?<>
- <path d="M38 37 166 18 224 45 96 65Z" fill="#d7e8ff"/><path d="M38 37v78l58 27V65Z" fill="#b9d4fb"/><path d="M96 65 224 45v78L96 142Z" fill="#fff"/>
- <path d="m96 80 128-20v-15L96 65Z" fill="#e9eff9"/><circle cx="107" cy="70" r="2" fill="#2563eb"/><circle cx="114" cy="69" r="2" fill="#8194b5"/>
- <path d="m108 90 48-7v35l-48 7Z" fill="#2563eb"/><path d="m164 81 47-7v11l-47 7Z" fill="#dbeafe"/><path d="m164 100 47-7m-47 13 38-6m-38 13 47-7" stroke="#8295b2" strokeLinecap="round"/>
- <path d="M15 76 61 68l24 12-46 8Z" fill="#fff"/><path d="M39 88 85 80v43l-46 8Z" fill="#dbeafe"/><path d="M15 76v43l24 12V88Z" fill="#adcaf6"/><path d="m47 97 29-5m-29 13 22-4m-22 13 29-5" stroke="#2563eb" strokeLinecap="round"/>
- </>:type==='shop'?<>
- <path d="M46 29 179 15l45 25-133 14Z" fill="#e8f0fc"/><path d="M46 29v88l45 26V54Z" fill="#c1d6f6"/><path d="M91 54 224 40v88L91 143Z" fill="#fff"/><path d="m91 68 133-14V40L91 54Z" fill="#dbeafe"/>
- <path d="m104 77 47-5v38l-47 5Z" fill="#dceaff"/><path d="m159 71 51-6v38l-51 6Z" fill="#f1f5f9"/><path d="m114 86 26-3-4 20-18 2Z" fill="#2563eb"/><path d="m122 86 1-5 7-1 2 5" stroke="#17233d"/>
- <path d="m169 79 30-3m-30 10 20-2m-20 9 30-3" stroke="#7386a4" strokeLinecap="round"/>
- <path d="m106 122 37-4v7l-37 4Zm57-7 40-4v7l-40 4Z" fill="#2563eb"/>
- <path d="m10 83 36-4 28 15-36 4Z" fill="#fff"/><path d="M38 98 74 94v33l-36 4Z" fill="#dbeafe"/><path d="M10 83v33l28 15V98Z" fill="#9fbff0"/>
- </>:type==='agent'?<>
- <rect x="47" y="20" width="175" height="115" rx="16" fill="#fff"/><path d="M47 47h175" stroke="#d2dcec"/><circle cx="64" cy="33" r="7" fill="#2563eb"/><path d="M77 32h49" stroke="#8ca4ce" strokeLinecap="round"/><rect x="63" y="59" width="112" height="22" rx="8" fill="#e8f1ff" stroke="#d2dcec"/><rect x="110" y="90" width="97" height="22" rx="8" fill="#2563eb" stroke="#2563eb"/><path d="M32 76v15m-8-20v25m-8-16v7m219-9v17m8-26v35m8-24v13" stroke="#2563eb" strokeWidth="3" strokeLinecap="round"/>
- </>:<>
- <path d="m33 37 125-17 60 25L93 62Z" fill="#dbeafe"/><path d="M33 37v78l60 24V62Z" fill="#b9d4fb"/><path d="m93 62 125-17v78L93 139Z" fill="#fff"/>
- <path d="m102 72 48-6v46l-48 6Z" fill="#e1ecff"/><path d="m158 64 48-6v18l-48 7Z" fill="#2563eb"/><path d="m158 92 48-7v24l-48 7Z" fill="#b9d4fb"/><path d="m113 84 25-4m-25 13 25-4m-25 14 17-3" stroke="#2563eb" strokeLinecap="round"/>
- <rect x="12" y="22" width="38" height="57" rx="6" fill="#fff"/><path d="M21 32h20v14H21z" fill="#2563eb"/><path d="M21 54h20m-20 7h15m-15 7h20" stroke="#8395b3" strokeLinecap="round"/>
- </>}
- </g></svg>
+type ServiceMedia={src:string;alt:string;kind:'project'|'concept'|'brand';second?:string};
+const projectMedia=(title:string):ServiceMedia=>{
+ const project=portfolioProjects.find(p=>p.title===title)!;
+ return {src:project.image,alt:project.imageAlt,kind:'project'};
+};
+const conceptMedia=(file:string,alt:string):ServiceMedia=>({src:'/service-work/'+file+'.png',alt,kind:'concept'});
+const serviceMedia:Record<string,ServiceMedia>={
+ 'website-development-company-delhi':projectMedia('Dyu Solar'),
+ 'mobile-app-development-company-delhi':conceptMedia('mobile-preview','StudySpace mobile education interface concept'),
+ 'flutter-app-development-company-india':conceptMedia('mobile-preview','StudySpace mobile education interface concept'),
+ 'saas-development-company-india':projectMedia('RTOShield'),
+ 'shopify-development-company-delhi':projectMedia('CYCLEN'),
+ 'ai-agent-development-company-india':conceptMedia('voice-preview','Techverse Assistant voice conversation interface demo'),
+ 'ai-chatbot-development-company-india':conceptMedia('chat-preview','Techverse Assistant sample chatbot conversation'),
+ 'ai-automation-agency-india':conceptMedia('workflow-preview','Sample automated enquiry and CRM workflow'),
+ 'ui-ux-design-services':projectMedia('University Updates'),
+ 'brand-identity-design-services':{src:'/service-work/hatch.webp',second:'/service-work/seetech.webp',alt:'Hatch and Seetech visual identity mockups',kind:'brand'},
+ 'seo-ai-search-optimization':conceptMedia('search-preview','Illustrative optimized search result preview'),
+ 'website-development-cost-delhi':projectMedia('Pratham Agenda News'),
+ 'app-development-cost-india':conceptMedia('mobile-preview','Illustrative mobile product interface'),
+};
+function ServiceVisual({slug}:{slug:string}){
+ const media=serviceMedia[slug];if(!media)return null;
+ return <div className={'service-visual visual-'+media.kind}>
+  <img src={media.src} alt={media.alt} loading="lazy" decoding="async"/>
+  {media.second&&<img src={media.second} alt="Seetech brand identity presentation" loading="lazy" decoding="async"/>}
+  {media.kind==='concept'&&<span className="service-visual-note">Interface concept</span>}
+ </div>;
+}
+function RelatedServices({links}:{links:string[][]}){
+ return <section className="service-related"><div className="related-heading"><h2>Related services</h2><a className="related-all" href="/services/">Browse all services</a></div><div className="related-grid">{links.map(([href,label])=>{
+ const slug=href.replace(/^\/|\/$/g,'');const item=[...development,...ai,...design].find(x=>x.slug===slug);const copy=item?.copy||({'website-development-cost-delhi':'Plan your website budget around scope, integrations and business requirements.','app-development-cost-india':'Understand mobile app budgets and plan the features that matter.','flutter-app-development-company-india':'Build cross-platform mobile experiences with a single codebase.'} as Record<string,string>)[slug]||'Explore the service and plan your project.';
+ return <a className="related-card" key={href} href={href}><ServiceVisual slug={slug}/><div className="related-card-copy"><h3>{labelFor(href,label)}</h3><p>{copy}</p></div></a>;
+ })}</div></section>
 }
 function BentoCard({item}:{item:DirectoryItem}){
- const service=services.find(s=>s.slug===item.slug);
- return <a className={'service-index-row service-bento-card'+(item.art?' has-art':'')} href={'/'+item.slug+'/'} aria-label={'Explore '+item.label}>
- {item.art&&<ServiceIllustration type={item.art}/>}<div><h4>{item.label}</h4><p>{item.copy}</p>{item.points.length>0&&<ul>{item.points.map(point=><li key={point}>{point}</li>)}</ul>}</div>
+ return <a className={'service-index-row service-bento-card'+(serviceMedia[item.slug]?' has-art':'')} href={'/'+item.slug+'/'} aria-label={'Explore '+item.label}>
+ <ServiceVisual slug={item.slug}/><div className="service-bento-copy"><h4>{item.label}</h4><p>{item.copy}</p>{item.points.length>0&&<ul>{item.points.map(point=><li key={point}>{point}</li>)}</ul>}</div>
  </a>
 }
 function CompactService({slug,label}:{slug:string;label:string}){
@@ -144,7 +153,7 @@ export function ServicePages({slug}:{slug:string}){
  {slug!=='brand-identity-design-services'&&<WorkGallery slug={slug}/>}
  {details.length>0&&<section className="service-more"><h2>Planning your project</h2>{details.map(([h,p])=><details key={h}><summary>{h}</summary><p>{p}</p></details>)}</section>}
  <section className="service-faq"><h2>Frequently asked questions</h2>{questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
- <section className="service-related"><h2>Related services</h2><div>{links.map(([href,label])=><a key={href} href={href}>{labelFor(href,label)}</a>)}<a href="/services/">Browse all services</a></div></section>
+ <RelatedServices links={links}/>
  </>:<ServiceDirectory/>}
  <section className="service-end"><div><h2>Have a project in mind?</h2><p>Let's discuss what you want to build.</p></div><a className="service-primary" href="/contact">Get in touch</a></section>
  </main><Footer/></div>

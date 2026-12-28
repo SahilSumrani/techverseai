@@ -14,7 +14,7 @@ for(const path of routes){
  assert.equal(await p.locator('footer .studio-footer-name img').getAttribute('src'),'/logo.png');
  assert.equal(await p.locator('.service-page header img[src="/logo.png"]').count(),2);
  assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),origin+path);
- assert.ok(await p.locator('.service-work-grid article').count()>0,path);
+ if(path==='/services/') assert.equal(await p.locator('.service-index-row').count(),14); else if(path==='/brand-identity-design-services/') assert.equal(await p.locator('.service-brand-grid figure').count(),5); else assert.ok(await p.locator('.service-work-grid article').count()>0,path);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,path);
 }
 await p.goto(base+'/ai-chatbot-development-company-india/',{waitUntil:'networkidle'});
